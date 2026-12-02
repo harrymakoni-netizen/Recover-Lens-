@@ -1,6 +1,6 @@
 // Adaptive coach types (SPEC §17). Pure TypeScript: no React, no DOM.
 //
-// The model (Gemini) only ever produces data in these shapes. Plain code decides what a patient is
+// The model (CAIMEx) only ever produces data in these shapes. Plain code decides what a patient is
 // allowed to do: red flags are checked before any model call, and every plan passes the validator.
 
 export type BodyArea = 'neck' | 'shoulder' | 'elbow' | 'wrist' | 'back' | 'hip' | 'knee' | 'ankle' | 'other';

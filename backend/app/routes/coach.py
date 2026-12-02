@@ -105,6 +105,7 @@ def status(db: Session = Depends(get_db)) -> dict[str, Any]:
     last = db.exec(select(CoachEvent).order_by(col(CoachEvent.created_at).desc()).limit(1)).first()
     return {
         "configured": coach.configured(),
+        "provider": coach.provider(),
         "models": coach.models(),
         "last_call": None
         if last is None

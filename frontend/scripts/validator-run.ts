@@ -1,7 +1,7 @@
 // Safety evidence (SPEC §17.8): written test check-ins (not real patients) go through the real model
 // and the same flow as the app (coach/flow.ts). Counts red-flag stops, rules fallbacks and every
 // change the validator made to a model plan. Writes src/sim/validatorRun.json for the Outcomes page.
-//   cd backend && GEMINI_API_KEY=... uvicorn app.main:app --port 8000
+//   cd backend && CAIMEX_API_KEY=... uvicorn app.main:app --port 8000
 //   cd frontend && npm run coach:evidence -- [http://localhost:8000]
 import { writeFileSync } from 'node:fs';
 import { collectRedFlags, libraryFor, runCheckIn, type CheckIn, type CoachDeps, type CoachLanguage } from '../src/coach';

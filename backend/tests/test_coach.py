@@ -127,15 +127,64 @@ def test_call_model_tries_the_next_model_and_stops_on_a_bad_key(monkeypatch):
     assert calls == ["badkey"]
 
 
+def test_caimex_is_used_when_its_key_is_set(monkeypatch):
+    import io
+    import json
+    import urllib.error
+
+    monkeypatch.delenv("COACH_PROVIDER", raising=False)
+    monkeypatch.delenv("COACH_MODEL_URL", raising=False)
+    monkeypatch.delenv("COACH_MODELS", raising=False)
+    monkeypatch.delenv("CAIMEX_MODELS", raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", "g")
+    monkeypatch.setenv("CAIMEX_API_KEY", "c")
+    assert coach.provider() == "caimex" and coach.endpoint() == "https://api.caimex.ai/v1/chat/completions"
+    assert coach.models()[0] == "deepseek-v4-flash"
+    monkeypatch.setenv("COACH_PROVIDER", "gemini")
+    assert coach.provider() == "gemini" and coach.models()[0].startswith("gemini")
+    monkeypatch.delenv("COACH_PROVIDER")
+    monkeypatch.setenv("COACH_MODELS", "nokey,schema,good")
+
+    seen = []
+
+    class Resp(io.BytesIO):
+        headers = {"x-caimex-cost-usd": "0.0012"}
+
+    def fake_urlopen(req, timeout):
+        body = json.loads(req.data)
+        seen.append((req.full_url, body["model"], body["response_format"]["type"], req.headers["Authorization"]))
+        if body["model"] == "nokey":
+            raise urllib.error.HTTPError(req.full_url, 403, "model not available", {}, io.BytesIO(b""))
+        if body["model"] == "schema" and body["response_format"]["type"] == "json_schema":
+            raise urllib.error.HTTPError(req.full_url, 400, "bad schema", {}, io.BytesIO(b""))
+        return Resp(json.dumps({"choices": [{"message": {"content": '{"ok": true}'}}]}).encode())
+
+    monkeypatch.setattr(coach.urllib.request, "urlopen", fake_urlopen)
+    assert coach.call_model("s", "u", "n", {"type": "object"}) == ({"ok": True}, "schema")
+    assert coach.last_cost_usd == 0.0012
+    # 403 moved on to the next model; 400 retried the same model in JSON mode; the CAIMEx key was sent.
+    assert [(m, mode) for _, m, mode, _ in seen] == [("nokey", "json_schema"), ("schema", "json_schema"), ("schema", "json_object")]
+    assert all(url == "https://api.caimex.ai/v1/chat/completions" and auth == "Bearer c" for url, _, _, auth in seen)
+
+    def out_of_balance(req, timeout):
+        raise urllib.error.HTTPError(req.full_url, 402, "balance", {}, io.BytesIO(b""))
+
+    monkeypatch.setattr(coach.urllib.request, "urlopen", out_of_balance)
+    with pytest.raises(coach.CoachUnavailable, match="402"):
+        coach.call_model("s", "u", "n", {})
+
+
 def test_redact_matches_the_frontend_rules():
     assert coach.redact("Call +263 77 123 4567 or tariro@example.com, www.x.com, pain 6") == "Call [number] or [email], [link], pain 6"
 
 
 def test_status_reports_configuration_and_the_last_call_without_the_key(client, monkeypatch):
+    monkeypatch.delenv("CAIMEX_API_KEY", raising=False)
+    monkeypatch.delenv("COACH_PROVIDER", raising=False)
     monkeypatch.setenv("GEMINI_API_KEY", "secret-value")
     monkeypatch.setenv("GEMINI_MODELS", "a,b")
     r = client.get("/api/coach/status")
-    assert r.json() == {"configured": True, "models": ["a", "b"], "last_call": None}
+    assert r.json() == {"configured": True, "provider": "gemini", "models": ["a", "b"], "last_call": None}
     monkeypatch.setattr(coach, "call_model", lambda *a: ({"painLevel": None, "bodyAreas": [], "symptoms": [], "energy": None, "minutesAvailable": None, "barriers": [], "redFlags": []}, "a"))
     client.post("/api/coach/extract", json={"text": "fine today"})
     body = client.get("/api/coach/status").json()

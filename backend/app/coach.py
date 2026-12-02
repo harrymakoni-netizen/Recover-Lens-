@@ -1,11 +1,12 @@
-"""Adaptive coach: the Gemini client, prompts and output schemas (SPEC §17).
+"""Adaptive coach: the model client, prompts and output schemas (SPEC §17).
 
 The model only proposes. The browser checks every answer with plain code before a patient sees
 it (frontend/src/coach/): red flags first, then the plan validator. This module never sees video,
 only short check-in text with contact details removed.
 
-Gemini is called through its OpenAI-compatible endpoint, so another provider can be swapped in by
-changing COACH_MODEL_URL, GEMINI_MODELS and the key.
+The model is called through an OpenAI-compatible Chat Completions endpoint. CAIMEx (Econet AI,
+https://api.caimex.ai/v1) is used when CAIMEX_API_KEY is set; otherwise Gemini is used when
+GEMINI_API_KEY is set. COACH_MODEL_URL and COACH_MODELS override the endpoint and the model list.
 """
 
 import json
@@ -16,9 +17,15 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-ENDPOINT = os.environ.get("COACH_MODEL_URL", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions")
-# Tried in order: a busy model (503/429) or a slow one falls through to the next.
-DEFAULT_MODELS = "gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3.6-flash"
+GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+CAIMEX_ENDPOINT = "https://api.caimex.ai/v1/chat/completions"
+# Tried in order: a busy model (503/429), one this key cannot use (CAIMEx 403) or a slow one falls
+# through to the next. CAIMEx ids come from GET https://api.caimex.ai/v1/models?kind=chat; check
+# them against the key (COACH_MODELS) before relying on these defaults.
+DEFAULT_MODELS = {
+    "caimex": "deepseek-v4-flash,qwen3.5-122b,deepseek-v4-1-flash-1017",
+    "gemini": "gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3.6-flash",
+}
 # Whole budget for one request across all models; a serverless function must answer in time.
 TOTAL_TIMEOUT_S = float(os.environ.get("COACH_TIMEOUT_S", "9"))
 # A model that hangs must not use up the whole budget.
@@ -36,12 +43,34 @@ class CoachUnavailable(Exception):
     """No model answered usefully; the browser falls back to the rules-only plan."""
 
 
+# Cost in US dollars that CAIMEx reported for the last completed call (x-caimex-cost-usd header).
+last_cost_usd: float | None = None
+
+
+def provider() -> str:
+    """"caimex" when COACH_PROVIDER says so or a CAIMEx key is set (and nothing says otherwise), else "gemini"."""
+    choice = os.environ.get("COACH_PROVIDER", "").strip().lower()
+    if choice in DEFAULT_MODELS:
+        return choice
+    return "caimex" if os.environ.get("CAIMEX_API_KEY") else "gemini"
+
+
+def _api_key() -> str | None:
+    return os.environ.get("CAIMEX_API_KEY" if provider() == "caimex" else "GEMINI_API_KEY") or None
+
+
+def endpoint() -> str:
+    return os.environ.get("COACH_MODEL_URL") or (CAIMEX_ENDPOINT if provider() == "caimex" else GEMINI_ENDPOINT)
+
+
 def configured() -> bool:
-    return bool(os.environ.get("GEMINI_API_KEY"))
+    return bool(_api_key())
 
 
 def models() -> list[str]:
-    return [m.strip() for m in os.environ.get("GEMINI_MODELS", DEFAULT_MODELS).split(",") if m.strip()]
+    p = provider()
+    raw = os.environ.get("COACH_MODELS") or os.environ.get("CAIMEX_MODELS" if p == "caimex" else "GEMINI_MODELS") or DEFAULT_MODELS[p]
+    return [m.strip() for m in raw.split(",") if m.strip()]
 
 
 _REDACT = [
@@ -65,39 +94,66 @@ def _json_from(content: str) -> Any:
     return json.loads(content)
 
 
+def _request_body(model: str, system: str, user: str, name: str, schema: dict[str, Any], strict_schema: bool) -> dict[str, Any]:
+    body: dict[str, Any] = {"model": model, "temperature": 0.2}
+    if strict_schema:
+        body["messages"] = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+        body["response_format"] = {"type": "json_schema", "json_schema": {"name": name, "strict": True, "schema": schema}}
+    else:
+        # Some models accept only plain JSON mode: put the schema in the prompt instead.
+        hint = f"{system}\n\nReply with one JSON object that matches this JSON Schema exactly:\n{json.dumps(schema)}"
+        body["messages"] = [{"role": "system", "content": hint}, {"role": "user", "content": user}]
+        body["response_format"] = {"type": "json_object"}
+    return body
+
+
 def call_model(system: str, user: str, name: str, schema: dict[str, Any]) -> tuple[Any, str]:
     """Ask each model in turn for JSON matching `schema`. Returns (parsed JSON, model name)."""
-    key = os.environ.get("GEMINI_API_KEY")
+    global last_cost_usd
+    key = _api_key()
     if not key:
-        raise CoachUnavailable("GEMINI_API_KEY is not set")
+        raise CoachUnavailable("CAIMEX_API_KEY is not set" if provider() == "caimex" else "GEMINI_API_KEY is not set")
+    url = endpoint()
     deadline = time.monotonic() + TOTAL_TIMEOUT_S
     last = "no model configured"
     for model in models():
-        remaining = deadline - time.monotonic()
-        if remaining < 1:
-            break
-        body = {
-            "model": model,
-            "temperature": 0.2,
-            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
-            "response_format": {"type": "json_schema", "json_schema": {"name": name, "strict": True, "schema": schema}},
-        }
-        req = urllib.request.Request(
-            ENDPOINT,
-            data=json.dumps(body).encode(),
-            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=min(remaining, PER_MODEL_TIMEOUT_S)) as resp:
-                data = json.load(resp)
-            return _json_from(data["choices"][0]["message"]["content"]), model
-        except urllib.error.HTTPError as exc:
-            last = f"{model}: HTTP {exc.code}"
-            if exc.code in (401, 403):
-                break  # the key is wrong; another model will not help
-        except (urllib.error.URLError, TimeoutError, OSError, KeyError, IndexError, TypeError, ValueError) as exc:
-            last = f"{model}: {type(exc).__name__}"
+        # Strict JSON Schema first; if the model rejects it (400/422) try plain JSON mode once.
+        for strict_schema in (True, False):
+            remaining = deadline - time.monotonic()
+            if remaining < 1:
+                raise CoachUnavailable(last)
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(_request_body(model, system, user, name, schema, strict_schema)).encode(),
+                headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=min(remaining, PER_MODEL_TIMEOUT_S)) as resp:
+                    cost = getattr(resp, "headers", None) and resp.headers.get("x-caimex-cost-usd")
+                    data = json.load(resp)
+                parsed = _json_from(data["choices"][0]["message"]["content"])
+                try:
+                    last_cost_usd = float(cost) if cost else None
+                except ValueError:
+                    last_cost_usd = None
+                return parsed, model
+            except urllib.error.HTTPError as exc:
+                last = f"{model}: HTTP {exc.code}"
+                if exc.code == 401:
+                    raise CoachUnavailable(last)  # the key is wrong; another model will not help
+                if exc.code == 402:
+                    raise CoachUnavailable(last)  # CAIMEx balance or budget used up
+                if exc.code == 403 and provider() == "gemini":
+                    raise CoachUnavailable(last)
+                if exc.code in (400, 422) and strict_schema:
+                    continue  # retry this model without strict JSON Schema
+                break  # 403 on CAIMEx = this model is not available to the key; try the next one
+            except (urllib.error.URLError, TimeoutError, OSError, KeyError, IndexError, TypeError, ValueError) as exc:
+                last = f"{model}: {type(exc).__name__}"
+                if strict_schema and isinstance(exc, (KeyError, IndexError, TypeError, ValueError)):
+                    continue  # answer was not valid JSON for the schema: try JSON mode once
+                break
     raise CoachUnavailable(last)
 
 

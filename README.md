@@ -18,7 +18,7 @@ The full specification is in [`docs/SPEC.md`](docs/SPEC.md). Rules for working o
 
 | Part | What it does | SPEC |
 |---|---|---|
-| Daily check-in and safety rules | Pain, time and energy become a small session from the prescribed plan. Red flags stop the plan before and after the Gemini call; a validator keeps every plan inside the prescription; "Why am I seeing this?" explains it. Rules-only fallback. | §17.1–17.4 |
+| Daily check-in and safety rules | Pain, time and energy become a small session from the prescribed plan. Red flags stop the plan before and after the model call; a validator keeps every plan inside the prescription; "Why am I seeing this?" explains it. Rules-only fallback. | §17.1–17.4 |
 | Lapse and comeback | Lapse after 2 days, a one-tap barrier question, a nudge bandit, a smaller session, progress that never resets. | §17.5 |
 | Outcome simulation | 300 simulated people, three arms, 12 weeks, every assumption shown and labelled as simulated (`/outcomes`). | §17.6 |
 | FHIR export and AI evidence | FHIR R4 bundle per patient; 30 check-ins run through the real model and the validator (`npm run coach:evidence`). | §17.7–17.8 |
@@ -49,7 +49,7 @@ The full specification is in [`docs/SPEC.md`](docs/SPEC.md). Rules for working o
 ```sh
 cd frontend && npm test && npm run build     # 237 tests, typecheck and build
 cd backend && pytest                         # 40 API tests
-cd frontend && npm run coach:evidence        # needs GEMINI_API_KEY; the saved run is shown on /outcomes
+cd frontend && npm run coach:evidence        # needs CAIMEX_API_KEY; the saved run is shown on /outcomes
 ```
 
 Try the tour in the deck: view as Liam Ncube for the early-warning card and habits, as Tendai Sibanda for the comeback, and open the Clinician Portal for the AI switch, AI log, early warning and FHIR export. "Reset demo data" is at the bottom of the Clinician Portal.
@@ -141,7 +141,7 @@ The backend stores the fatigue fields (`fatigue_level`, `fatigue_slower_pct`, `f
 
 ## Adaptive coach
 
-The Hack2skill upgrade (SPEC §17) turns RecoverLens into an adaptive recovery-adherence loop. The model (Gemini) personalises; plain code decides what a patient may do.
+The Hack2skill upgrade (SPEC §17) turns RecoverLens into an adaptive recovery-adherence loop. The model (CAIMEx) personalises; plain code decides what a patient may do.
 
 - **Today's check-in** on Home: consent, free text with a live view of what is sent, minutes, energy, pain and a red-flag question. Red flags are checked before and after the model, and the model can add one but never clear one. The plan only uses the patient's prescribed exercises and passes the validator; "Why am I seeing this?" lists who planned it and every change made.
 - **Comeback after a lapse** (2 days without a session): a blame-free welcome-back message chosen by a nudge bandit, progress that never resets, "What got in the way?", a session adapted to the answer and a reminder time with a WhatsApp link.
@@ -152,11 +152,11 @@ The Hack2skill upgrade (SPEC §17) turns RecoverLens into an adaptive recovery-a
 - **Wall sit, lateral step-down, knee-to-wall:** time held inside a clinician-set knee-angle band, control on the way down (timed) with how far the free heel lowers, and forward shin tilt in degrees with the heel down. Thresholds are starting values to tune on real patients (SPEC §17.13).
 - **Physiotherapist control:** an AI coach switch per patient and the AI coach log (every model call, redacted) on Patient Detail.
 - **Outcome simulation** (`/outcomes`): 300 simulated people, three arms, 12 weeks, results at weeks 4, 8 and 12, every assumption shown, clearly labelled as simulated, and a list of where RecoverLens does not come out ahead.
-- **Safety check with the real AI** (`npm run coach:evidence`): 30 written test check-ins through Gemini and the validator, shown on the same page.
+- **Safety check with the real AI** (`npm run coach:evidence`): 30 written test check-ins through the model and the validator, shown on the same page.
 - **FHIR R4 export** beside the CSV on Patient Detail.
 - Everything works without the model: the rules-only plan and translated templates take over.
 
-To use the model, set `GEMINI_API_KEY` on the backend (on Vercel: Project Settings, Environment Variables). Without it the app falls back to the rules-only plan. Try it with `npm run coach:check -- http://localhost:8000` against a running backend.
+To use the model, set `CAIMEX_API_KEY` (and optionally `COACH_MODELS`, exact CAIMEx model ids) on the backend; `GEMINI_API_KEY` still works as a fallback (on Vercel: Project Settings, Environment Variables). Without it the app falls back to the rules-only plan. Try it with `npm run coach:check -- http://localhost:8000` against a running backend.
 
 ## For clinicians and patients
 

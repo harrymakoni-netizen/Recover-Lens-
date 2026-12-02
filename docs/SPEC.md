@@ -673,7 +673,7 @@ Backup: a 60-second screen recording of steps 1–7, in case venue Wi-Fi or ligh
 
 ## 17. Adaptive coach (Hack2skill Challenge 09 upgrade)
 
-The coach turns RecoverLens from a tracker into an adaptive recovery-adherence loop: check in, get a plan that fits today, exercise, and come back after a lapse without losing progress. The model (Gemini) personalises; plain code decides what a patient may do. Plan: `docs/atu/RecoverLens-Hack2skill-upgrade-plan.pdf`.
+The coach turns RecoverLens from a tracker into an adaptive recovery-adherence loop: check in, get a plan that fits today, exercise, and come back after a lapse without losing progress. The model (CAIMEx) personalises; plain code decides what a patient may do. Plan: `docs/atu/RecoverLens-Hack2skill-upgrade-plan.pdf`.
 
 ### 17.1 The loop
 
@@ -708,7 +708,7 @@ The coach turns RecoverLens from a tracker into an adaptive recovery-adherence l
 
 - **Never shared with employers or insurers** (Privacy page, all three languages): no data is sold or shown to employers, insurers or advertisers; in a workplace programme the employer never sees sessions, pain or check-ins.
 - Video and landmarks never leave the device. Only the check-in text is sent, after `redact` removes emails, links and long numbers (best-effort: names cannot be detected, so the check-in asks people not to type them). The server redacts again.
-- The API key stays on the server (`GEMINI_API_KEY`). Gemini is called through its OpenAI-compatible endpoint, so the provider can be swapped (`COACH_MODEL_URL`, `GEMINI_MODELS`).
+- The API key stays on the server (`CAIMEX_API_KEY`). Models are called through CAIMEx's OpenAI-compatible Chat Completions endpoint (`https://api.caimex.ai/v1`); Gemini remains as a fallback when only `GEMINI_API_KEY` is set. Strict JSON Schema is tried first, then plain JSON mode if a model rejects it.
 - Every model call is logged in `CoachEvent`: redacted input, output, model, latency and error. `GET /api/coach/events?patient_id=` lists them; Patient Detail shows them as the **AI coach log** (what was sent, the reply, the model, whether the rules took over).
 - **Physio switch:** the **AI coach** card on Patient Detail turns the AI coach off or on for that patient (`PUT /api/patients/{id}/coach`, `Patient.coach_ai_allowed`). When off, the coach endpoints answer 403 without calling a model, the patient's check-in card says their physiotherapist has turned it off, and plans come from the rules only. The patient can still exercise as normal.
 - The consent choice and the "what is sent" view are on the check-in card; the Privacy page has an "AI coach" section in all three languages. The ATU proposal still says only session numbers leave the device and needs the same update.
@@ -717,8 +717,10 @@ The coach turns RecoverLens from a tracker into an adaptive recovery-adherence l
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `GEMINI_API_KEY` | none | Without it the endpoints answer 503 and the app uses the rules-only plan |
-| `GEMINI_MODELS` | `gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3.6-flash` | Tried in order; a busy (503/429) or slow model falls through |
+| `CAIMEX_API_KEY` | none | CAIMEx key (workspace key from API Keys). Without any key the endpoints answer 503 and the app uses the rules-only plan |
+| `COACH_MODELS` | `deepseek-v4-flash,qwen3.5-122b,deepseek-v4-1-flash-1017` | Exact CAIMEx model ids (see `GET /v1/models?kind=chat`), tried in order; a busy (503/429), unavailable (403) or slow model falls through; 401 and 402 (bad key, balance used up) stop at once |
+| `COACH_PROVIDER` | auto | `caimex` or `gemini`; auto picks CAIMEx when `CAIMEX_API_KEY` is set |
+| `GEMINI_API_KEY`, `GEMINI_MODELS` | none | Fallback provider when no CAIMEx key is set |
 | `COACH_TIMEOUT_S` | 9 | Budget for one request across all models |
 | `COACH_MODEL_TIMEOUT_S` | 5 | Cap per model, so one that hangs cannot use the whole budget |
 

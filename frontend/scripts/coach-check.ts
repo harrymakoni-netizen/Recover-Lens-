@@ -1,5 +1,5 @@
 // Live check of the adaptive coach against a running API (SPEC §17). Not part of `npm test`.
-//   cd backend && GEMINI_API_KEY=... uvicorn app.main:app --port 8000
+//   cd backend && CAIMEX_API_KEY=... uvicorn app.main:app --port 8000
 //   cd frontend && npm run coach:check -- [http://localhost:8000]
 // Each check-in goes through the same steps as the app: red-flag rules, model extraction, red
 // flags again (the model may add one), model plan, then the validator. Prints what changed.
