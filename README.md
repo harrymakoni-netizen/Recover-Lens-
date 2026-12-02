@@ -1,10 +1,56 @@
 # RecoverLens
 
-AI rehab mirror in the browser. A phone camera, MediaPipe pose tracking and voice coaching guide patients through rehab exercises. Clinicians and coaches see the results. Harry James Makoni · NUST · TENT Gig 2026 and the Fifth ATU Africa Innovation Challenge.
+AI rehab mirror in the browser. A phone camera, MediaPipe pose tracking and voice coaching guide patients through rehab exercises. Clinicians and coaches see the results. Built by The Forge (Harry James Makoni and Fabilous Lashidi, NUST, Zimbabwe) for TENT Gig 2026, the Fifth ATU Africa Innovation Challenge and the Hack2skill Future Health Digital Innovation Challenge.
 
 The full specification is in [`docs/SPEC.md`](docs/SPEC.md). Rules for working on the code are in [`CLAUDE.md`](CLAUDE.md).
 
 > Demonstration build. Exercise targets are illustrative and not yet clinically validated.
+
+## Hack2skill Future Health Challenge 09
+
+**Entry:** The Forge, product RecoverLens, stage *Prototype*. Challenge 09, *Sustaining Healthy Behaviors*: support that adapts to a person's goals, circumstances, motivation and setbacks over time. Our focus is physical activity and recovery exercise. Live at <https://recover-lens.vercel.app> (no login).
+
+**The idea.** People drop out of home rehab after one missed day, and the physiotherapist rarely sees it happen. RecoverLens keeps the camera coaching on the phone (video never leaves it) and adds a loop around it: a daily plan that fits how the person feels, an early warning before a session is missed, a blame-free comeback after a lapse, and habits that never reset. The AI proposes; plain code decides.
+
+**What was built during the challenge** (details in the SPEC section named in each row):
+
+| Part | What it does | SPEC |
+|---|---|---|
+| Daily check-in and safety rules | Pain, time and energy become a small session from the prescribed plan. Red flags stop the plan before and after the Gemini call; a validator keeps every plan inside the prescription; "Why am I seeing this?" explains it. Rules-only fallback. | §17.1–17.4 |
+| Lapse and comeback | Lapse after 2 days, a one-tap barrier question, a nudge bandit, a smaller session, progress that never resets. | §17.5 |
+| Outcome simulation | 300 simulated people, three arms, 12 weeks, every assumption shown and labelled as simulated (`/outcomes`). | §17.6 |
+| FHIR export and AI evidence | FHIR R4 bundle per patient; 30 check-ins run through the real model and the validator (`npm run coach:evidence`). | §17.7–17.8 |
+| Early warning | Recent sessions against the person's own pattern (tiring, form, pain, shorter sessions, gaps, energy, sleep, water); a lighter day with every reason and its numbers; the physio sees the same signs. | §17.9 |
+| Daily habits | Sleep, water, food, a walk. Kept on the phone; shared per habit; deletable. | §17.10 |
+| 17 live exercises (24 in all, with the 7 guided timers) | Wall and knee push-ups, 30-second chair stand (practice and CDC STEADI modes), Otago strength set, scaption. | §17.11 |
+| Live reach training | Seated reach to a personal on-screen target, camera setup check, tracking coverage and review flags, clinician targets. | §17.12 |
+| Wall sit, step-down, knee-to-wall | Time in a knee-angle band, timed descent with heel lowering, shin tilt in degrees. | §17.13 |
+| Portals and languages | Patient, caregiver, sports, clinician and coach portals; English, chiShona and isiNdebele voice and text; offline use; WCAG 2.2 AA checks. | §6–§10 |
+
+**Submission materials**
+
+- Deck: [`docs/hack2skill/RecoverLens-Future-Health-submission.pptx`](docs/hack2skill/RecoverLens-Future-Health-submission.pptx) (PDF alongside) and the architecture diagram in the same folder.
+- Research behind the newer exercises: [`reports/Live tracked rehab exercises.md`](reports/Live%20tracked%20rehab%20exercises.md), with the notes in `research_notes/`.
+- Earlier planning: `docs/atu/` (ATU proposal and the Hack2skill upgrade plan).
+
+**What is and is not evidence.** Be careful with these when quoting the project:
+
+- The 69% against 39% week-12 figure is from the **simulation**, which shows how the loop behaves under stated assumptions. It is not a result with real people. There is **no study with real patients yet**; the 12-week pilot in the deck is designed to measure it.
+- The newer exercises (everything in §17.11–17.13) have been tested on simulated bodies and one recording, not on patients. Their limits are starting values marked `// TUNE:`.
+- Published agreement of 0.81 to 0.995 for automated chair-stand, TUG and balance scoring comes from a study of a LiDAR-enabled iPad (PLOS Digital Health, 2026), not a phone camera. RecoverLens has to report its own agreement with a human count.
+- Seated reach is a prototype for local validation, not a validated measure. The wall sit does not measure contact with the wall.
+- The chiShona and isiNdebele text was written with AI assistance and still needs a native speaker's review.
+- The demo has no sign-in and uses invented people; role-based sign-in comes before any real patient data.
+
+**Check it yourself**
+
+```sh
+cd frontend && npm test && npm run build     # 237 tests, typecheck and build
+cd backend && pytest                         # 40 API tests
+cd frontend && npm run coach:evidence        # needs GEMINI_API_KEY; the saved run is shown on /outcomes
+```
+
+Try the tour in the deck: view as Liam Ncube for the early-warning card and habits, as Tendai Sibanda for the comeback, and open the Clinician Portal for the AI switch, AI log, early warning and FHIR export. "Reset demo data" is at the bottom of the Clinician Portal.
 
 ## Quick start
 
@@ -34,8 +80,8 @@ Useful URLs:
 ## Tests
 
 ```sh
-cd frontend && npm test     # 191 Vitest tests
-cd backend && pytest        # 34 API tests (TEST_DATABASE_URL=postgresql://… runs them on Postgres)
+cd frontend && npm test     # 237 Vitest tests
+cd backend && pytest        # 40 API tests (TEST_DATABASE_URL=postgresql://… runs them on Postgres)
 ```
 
 The frontend tests cover every rep-counter case in SPEC §12.2, including holding 3 s at the top. They also cover form rules, scoring, geometry, the voice queue, cue mapping, sports screening analysis, and translations: every screen string and voice cue must exist in Shona and Ndebele with the same placeholders. End-to-end engine tests run on a synthetic body: calibration "step back", 10/10 reps with pauses, amber within 0.5 s of leaning, squats, single-leg balance, single-arm abduction, visibility flicker, and counting at 4 fps.
@@ -135,11 +181,14 @@ Built for people with low vision as well as everyone else:
 ## Layout
 
 ```
-docs/                 SPEC.md, exercise_library.json, reference images
+docs/                 SPEC.md, exercise_library.json, reference images, hack2skill/ (deck), atu/
+reports/              research report behind the newer exercises (notes in research_notes/)
 frontend/src/pose/    pure TypeScript pose engine (no React): geometry, smoothing, calibration,
                       repCounter, holdTimer, formRules, scoring, fatigue, screening, sessionEngine
 frontend/src/lib/     baseline (vs your usual), insights (coach insights), display settings, records
-frontend/src/exercises/  one ExerciseConfig per exercise
+frontend/src/coach/  adaptive coach, pure TypeScript: validator, red flags, lapse, comeback, drift (early
+                      warning), habits
+frontend/src/exercises/  one ExerciseConfig per exercise (strength.ts holds the newer ones)
 frontend/src/voice/   voiceEngine (priorities and cooldowns), phrases (en/sn/nd), cue mapping
 frontend/src/hooks/   useCamera, usePoseLandmarker, useSession, useApi
 frontend/src/api/     fetch client (5 s timeout), IndexedDB offline queue, sync status
@@ -179,7 +228,7 @@ Other hosts: the frontend also works on Netlify (`public/_redirects`, with `VITE
 
 ## Still to do before the final
 
-- Record the clips in "Testing the computer vision on real people" and tune the `// TUNE:` thresholds on 3–5 people. Squats are the least proven: their thresholds have not yet been checked on a real person squatting.
+- Record the clips in "Testing the computer vision on real people" and tune the `// TUNE:` thresholds on 3–5 people. Squats are the least proven: their thresholds have not yet been checked on a real person squatting. The same goes for every exercise in SPEC §17.11–17.13 (push-ups, chair stand, heel raise, seated reach, wall sit, step-down, knee-to-wall), and for the agreement between the app's rep counts and a human reviewer's.
 - Test with a screen-reader user (TalkBack on Android) and a low-vision user, and have native speakers check the new accessibility wording too.
 - Have native speakers check the Shona and Ndebele text (`frontend/src/voice/phrases.ts`, `frontend/src/i18n/sn.json`, `nd.json`).
 - Test on iPhone Safari and Android Chrome over HTTPS (camera, speech unlock, GPU→CPU fallback).
