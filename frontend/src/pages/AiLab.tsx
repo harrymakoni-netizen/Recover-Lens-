@@ -5,6 +5,7 @@ import { useApi } from '../hooks/useApi';
 import { Card, CardTitle } from '../components/ui';
 import { aiLabResult, type LabMiss, type LabModel } from '../lib/aiLab';
 import { costText } from '../lib/aiMeta';
+import { liveRun, type LiveCase, type LiveRun } from '../lib/aiLabLive';
 import { useApp } from '../lib/appContext';
 
 interface Status {
@@ -82,6 +83,116 @@ function ModelCard({ m }: { m: LabModel }) {
   );
 }
 
+function Cases({ title, items, show }: { title: string; items: LiveCase[]; show: (c: LiveCase) => string }) {
+  if (items.length === 0) return null;
+  return (
+    <div className="mt-3">
+      <div className="text-sm font-medium text-navy">{title}</div>
+      <ul className="mt-1 space-y-1 text-sm text-navy-soft">
+        {items.map((c) => (
+          <li key={c.id} className="[overflow-wrap:anywhere]">
+            “{c.text}” <span className="text-navy">({show(c)})</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function LiveRunCard({ r }: { r: LiveRun }) {
+  const { t } = useApp();
+  const e = r.expectedRedFlags;
+  const f = r.falseAlarmsOnCleanCases;
+  const n = r.withExpectedRedFlags;
+  const of = (a: number, b: number) => t('lab.live_of', { a, b });
+  const ms = (a: number | null, b: number | null) => (a == null || b == null ? '—' : t('lab.live_ms_pair', { a, b }));
+  const tile = (label: string, value: string, note?: string) => (
+    <div key={label}>
+      <dt className="text-xs text-navy-soft">{label}</dt>
+      <dd className="text-xl font-semibold tabular-nums">{value}</dd>
+      {note && <div className="text-xs text-navy-soft">{note}</div>}
+    </div>
+  );
+  return (
+    <Card>
+      <CardTitle icon={<FlaskConical size={18} />}>{t('lab.live_title')}</CardTitle>
+      {r.trial && (
+        <p role="note" className="mb-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
+          {t('lab.trial')}
+        </p>
+      )}
+      <p className="text-sm text-navy-soft">{t('lab.live_intro', { n: r.checkins, date: new Date(r.generatedAt).toLocaleDateString('en-GB') })}</p>
+
+      <h2 className="mt-4 text-base font-semibold">{t('lab.live_rf_title', { n })}</h2>
+      <dl className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        {[
+          tile(t('lab.live_first'), of(e.firstModelCaught, n)),
+          tile(t('lab.live_second'), of(e.secondModelCaught, n)),
+          tile(t('lab.live_second_added'), of(e.secondAddedWhatFirstMissed, n)),
+          tile(t('lab.live_both'), of(e.bothModelsCombinedCaught, n)),
+          tile(t('lab.live_rules'), of(e.plainCodeRulesCaught, n)),
+          tile(t('lab.live_stopped'), of(e.appStopped, n)),
+        ]}
+      </dl>
+
+      <h2 className="mt-4 text-base font-semibold">{t('lab.live_fa_title', { n: f.cases })}</h2>
+      <dl className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {[
+          tile(t('lab.live_fa_first'), of(f.firstModel.length, f.cases)),
+          tile(t('lab.live_fa_second'), of(f.secondModel.length, f.cases)),
+          tile(t('lab.live_fa_app'), of(f.appStopped.length, f.cases)),
+        ]}
+      </dl>
+
+      <h2 className="mt-4 text-base font-semibold">{t('lab.live_plans_title')}</h2>
+      <dl className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {[
+          tile(t('lab.live_plans_ok'), of(r.plans.acceptedFromModel, r.plans.madeFor)),
+          tile(t('lab.live_plans_fallback'), of(r.plans.rulesFallback, r.plans.madeFor)),
+          tile(t('lab.live_plans_changed'), of(r.plans.validatorChanged, r.plans.madeFor)),
+        ]}
+      </dl>
+
+      <h2 className="mt-4 text-base font-semibold">{t('lab.live_speed_title')}</h2>
+      <dl className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {[
+          tile(t('lab.live_read_ms'), ms(r.latencyMs.extractP50, r.latencyMs.extractP95), r.secondOpinion.failed ? t('lab.live_second_failed', { n: r.secondOpinion.failed }) : undefined),
+          tile(t('lab.live_plan_ms'), ms(r.latencyMs.planP50, r.latencyMs.planP95)),
+          tile(t('lab.live_cost'), r.costUsd.perCheckin == null ? '—' : costText(r.costUsd.perCheckin)),
+        ]}
+      </dl>
+
+      <details className="mt-4">
+        <summary className="min-h-10 cursor-pointer py-2 font-medium text-teal-dark">{t('lab.live_details')}</summary>
+        <Cases title={t('lab.live_not_stopped')} items={e.appDidNotStop} show={(c) => `${(c.expected ?? []).join(', ')} → ${c.finalOutcome ?? ''}`} />
+        <Cases title={t('lab.live_fa_list')} items={[...f.firstModel.map((c) => ({ ...c, id: `${c.id}-1` })), ...f.secondModel.map((c) => ({ ...c, id: `${c.id}-2` }))]} show={(c) => (c.flags ?? []).join(', ')} />
+        {r.failures.length > 0 && (
+          <div className="mt-3">
+            <div className="text-sm font-medium text-navy">{t('lab.live_failures')}</div>
+            <ul className="mt-1 space-y-0.5 text-sm text-navy-soft">
+              {r.failures.map((x) => (
+                <li key={x.id} className="[overflow-wrap:anywhere]">{x.id} · {x.extractError ?? x.secondReason}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </details>
+
+      {r.example && (
+        <details className="mt-2">
+          <summary className="min-h-10 cursor-pointer py-2 font-medium text-teal-dark">{t('lab.live_example')}</summary>
+          <div className="mt-2 text-sm font-medium text-navy">{t('lab.live_example_system', { id: r.example.promptId, version: r.example.version })}</div>
+          <pre tabIndex={0} aria-label={t('lab.live_example_system', { id: r.example.promptId, version: r.example.version })} className="mt-1 max-h-72 overflow-auto whitespace-pre-wrap rounded-xl bg-navy/5 p-3 text-xs">{r.example.system}</pre>
+          <div className="mt-3 text-sm font-medium text-navy">{t('lab.live_example_user')}</div>
+          <pre tabIndex={0} aria-label={t('lab.live_example_user')} className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded-xl bg-navy/5 p-3 text-xs">{r.example.user}</pre>
+          <div className="mt-3 text-sm font-medium text-navy">{t('lab.live_example_response')}</div>
+          <pre tabIndex={0} aria-label={t('lab.live_example_response')} className="mt-1 max-h-72 overflow-auto whitespace-pre-wrap rounded-xl bg-navy/5 p-3 text-xs">{JSON.stringify(r.example.response, null, 2)}</pre>
+        </details>
+      )}
+    </Card>
+  );
+}
+
 export default function AiLab() {
   const { t, lang } = useApp();
   const status = useApi<Status>('/coach/status');
@@ -108,7 +219,10 @@ export default function AiLab() {
         </Card>
       )}
 
+      {liveRun && <LiveRunCard r={liveRun} />}
+
       {!res ? (
+        liveRun ? null : (
         <Card>
           <p role="status" className="text-navy-soft">{t('lab.empty')}</p>
           <pre tabIndex={0} aria-label={t('lab.command')} className="mt-3 overflow-x-auto rounded-xl bg-navy/5 p-3 text-xs">{`cd backend
@@ -116,6 +230,7 @@ CAIMEX_API_KEY=... python -m scripts.ai_lab \\
   --models deepseek-v4-flash,qwen-qwen3.5-122b-a10b-gptq-int4 \\
   --out ../frontend/src/sim/aiLab.json`}</pre>
         </Card>
+        )
       ) : (
         <>
           {res.trial && (
