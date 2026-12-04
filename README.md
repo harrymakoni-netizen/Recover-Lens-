@@ -1,5 +1,7 @@
 # RecoverLens
 
+> **This is the Econet E-Novate Hackathon 2026 version** (branch `econet-hackathon`). The version submitted to the Hack2skill Future Health Challenge is preserved unchanged on branch `claude/hello-u4df3i` (commit `6af29fb`, live at <https://recover-lens.vercel.app>). Changes for Econet, including moving the AI coach onto CAIMEX, are made only on this branch and deployed to a separate Vercel project (`recover-lens-econet`) with its own data.
+
 AI rehab mirror in the browser. A phone camera, MediaPipe pose tracking and voice coaching guide patients through rehab exercises. Clinicians and coaches see the results. Built by The Forge (Harry James Makoni and Fabilous Lashidi, NUST, Zimbabwe) for TENT Gig 2026, the Fifth ATU Africa Innovation Challenge and the Hack2skill Future Health Digital Innovation Challenge.
 
 The full specification is in [`docs/SPEC.md`](docs/SPEC.md). Rules for working on the code are in [`CLAUDE.md`](CLAUDE.md).
