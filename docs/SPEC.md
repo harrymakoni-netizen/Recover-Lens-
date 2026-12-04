@@ -718,9 +718,9 @@ The coach turns RecoverLens from a tracker into an adaptive recovery-adherence l
 | Variable | Default | Purpose |
 |---|---|---|
 | `CAIMEX_API_KEY` | none | CAIMEx key (workspace key from API Keys). Without any key the endpoints answer 503 and the app uses the rules-only plan |
-| `COACH_MODELS_FAST` | `deepseek-v4-flash,deepseek-v4-1-flash-1017` | Models for reading check-ins and welcome-back messages (cheap), tried in order (§17.14) |
-| `COACH_MODELS_PLAN` | `qwen3.5-122b,deepseek-v4-flash` | Models for drafting the session (stronger) |
-| `COACH_MODELS_SAFETY` | `qwen3.5-122b,deepseek-v4-1-flash-1017` | Models for the second red-flag opinion; the first FAST model is skipped so it is a different one |
+| `COACH_MODELS_FAST` | `deepseek-v4-flash,qwen-qwen3.5-122b-a10b-gptq-int4` | Models for reading check-ins and welcome-back messages (cheap), tried in order (§17.14) |
+| `COACH_MODELS_PLAN` | `deepseek-v4-flash,qwen-qwen3.5-122b-a10b-gptq-int4` | Models for drafting the session (stronger) |
+| `COACH_MODELS_SAFETY` | `qwen-qwen3.5-122b-a10b-gptq-int4,deepseek-v4-flash` | Models for the second red-flag opinion; the first FAST model is skipped so it is a different one |
 | `COACH_MODELS` | none | One list for every task (overrides the defaults; a `COACH_MODELS_<TASK>` still wins for its task). Exact CAIMEx ids: `GET /v1/models?kind=chat`. A busy (503/429), unavailable (403) or slow model falls through; 401 and 402 (bad key, balance used up) stop at once |
 | `COACH_PROVIDER` | `caimex` | `caimex` or `gemini`. Gemini is used only when it has a key and there is no CAIMEx key |
 | `COACH_SECOND_OPINION` | `1` | `0` switches the second red-flag opinion off (one fewer call per check-in) |

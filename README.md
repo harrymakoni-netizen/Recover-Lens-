@@ -164,7 +164,7 @@ To use the model, set `CAIMEX_API_KEY` on the backend (on Vercel: Project Settin
 
 ```sh
 cd backend
-CAIMEX_API_KEY=... python -m scripts.ai_lab --models deepseek-v4-flash,qwen3.5-122b --out ../frontend/src/sim/aiLab.json
+CAIMEX_API_KEY=... python -m scripts.ai_lab --models deepseek-v4-flash,qwen-qwen3.5-122b-a10b-gptq-int4 --out ../frontend/src/sim/aiLab.json
 cd ../frontend && npm run build        # the page reads the file at build time
 ```
 

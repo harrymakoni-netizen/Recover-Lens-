@@ -1,7 +1,7 @@
 """AI Lab (SPEC §17.14): run the same written check-ins through several CAIMEX models and save what happened.
 
     cd backend
-    CAIMEX_API_KEY=... python -m scripts.ai_lab --models deepseek-v4-flash,qwen3.5-122b \\
+    CAIMEX_API_KEY=... python -m scripts.ai_lab --models deepseek-v4-flash,qwen-qwen3.5-122b-a10b-gptq-int4 \\
         --out ../frontend/src/sim/aiLab.json
 
 For each model and each check-in it measures, using the app's own prompts and schemas (app/coach.py):

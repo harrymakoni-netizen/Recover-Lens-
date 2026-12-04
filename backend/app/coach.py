@@ -28,16 +28,16 @@ CAIMEX_ENDPOINT = "https://api.caimex.ai/v1/chat/completions"
 # through to the next. CAIMEx ids come from GET https://api.caimex.ai/v1/models?kind=chat; check
 # them against the key before relying on these defaults, or set COACH_MODELS_FAST / _PLAN / _SAFETY.
 DEFAULT_MODELS = {
-    "caimex": "deepseek-v4-flash,qwen3.5-122b,deepseek-v4-1-flash-1017",
+    "caimex": "deepseek-v4-flash,qwen-qwen3.5-122b-a10b-gptq-int4",
     "gemini": "gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3.6-flash",
 }
 # Per task: a cheap model for reading and messages, a stronger one for drafting the plan, and a
 # different one for the second red-flag opinion (it is told to skip the extraction model).
 TASK_DEFAULTS = {
     "caimex": {
-        "fast": "deepseek-v4-flash,deepseek-v4-1-flash-1017",
-        "plan": "qwen3.5-122b,deepseek-v4-flash",
-        "safety": "qwen3.5-122b,deepseek-v4-1-flash-1017",
+        "fast": "deepseek-v4-flash,qwen-qwen3.5-122b-a10b-gptq-int4",
+        "plan": "deepseek-v4-flash,qwen-qwen3.5-122b-a10b-gptq-int4",
+        "safety": "qwen-qwen3.5-122b-a10b-gptq-int4,deepseek-v4-flash",
     },
     "gemini": {
         "fast": "gemini-3.5-flash-lite,gemini-3.5-flash",

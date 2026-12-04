@@ -113,7 +113,7 @@ export default function AiLab() {
           <p role="status" className="text-navy-soft">{t('lab.empty')}</p>
           <pre tabIndex={0} aria-label={t('lab.command')} className="mt-3 overflow-x-auto rounded-xl bg-navy/5 p-3 text-xs">{`cd backend
 CAIMEX_API_KEY=... python -m scripts.ai_lab \\
-  --models deepseek-v4-flash,qwen3.5-122b \\
+  --models deepseek-v4-flash,qwen-qwen3.5-122b-a10b-gptq-int4 \\
   --out ../frontend/src/sim/aiLab.json`}</pre>
         </Card>
       ) : (

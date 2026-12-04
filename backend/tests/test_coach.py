@@ -312,8 +312,8 @@ def test_rate_limit_and_server_errors_fall_through_to_the_next_model(monkeypatch
 def test_each_task_uses_its_own_model_list_and_the_env_overrides_them(monkeypatch):
     monkeypatch.setenv("CAIMEX_API_KEY", "c")
     assert coach.models("fast")[0] == "deepseek-v4-flash"
-    assert coach.models("plan")[0] == "qwen3.5-122b"
-    assert coach.models("safety")[0] == "qwen3.5-122b" and coach.models("safety")[0] != coach.models("fast")[0]
+    assert coach.models("plan")[0] == "deepseek-v4-flash"
+    assert coach.models("safety")[0] == "qwen-qwen3.5-122b-a10b-gptq-int4" and coach.models("safety")[0] != coach.models("fast")[0]
     monkeypatch.setenv("COACH_MODELS", "one,two")
     assert coach.models("plan") == coach.models("fast") == ["one", "two"]  # COACH_MODELS covers every task
     monkeypatch.setenv("COACH_MODELS_PLAN", "big")
@@ -419,7 +419,7 @@ def test_the_provider_is_caimex_unless_only_a_gemini_key_is_set(monkeypatch):
 def test_status_names_the_caimex_models_per_task(client, monkeypatch):
     monkeypatch.setenv("CAIMEX_API_KEY", "secret-value")
     body = client.get("/api/coach/status").json()
-    assert body["provider"] == "caimex" and body["tasks"]["plan"][0] == "qwen3.5-122b" and "secret-value" not in str(body)
+    assert body["provider"] == "caimex" and body["tasks"]["plan"][0] == "deepseek-v4-flash" and "secret-value" not in str(body)
 
 
 def test_message_uses_the_nudge_style_and_language_and_logs(client, monkeypatch):
