@@ -1,4 +1,9 @@
 # Python dependencies for the Vercel function in api/ (the backend in backend/).
-fastapi>=0.115
-sqlmodel>=0.0.22
-psycopg[binary]>=3.2
+# Pinned to the set the tests pass on. A fresh Vercel project (no build cache) otherwise installs the
+# newest FastAPI, whose built-in telemetry crashes on Vercel's Python runtime (TypeError in get_logger).
+fastapi==0.115.14
+starlette==0.46.2
+sqlmodel==0.0.50
+SQLAlchemy==2.1.9
+pydantic==2.14.4
+psycopg[binary]==3.3.9
