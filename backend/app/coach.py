@@ -172,6 +172,36 @@ def budget_ok(key: str, deadline: float) -> bool:
     return can is not False
 
 
+def _models_url() -> str:
+    base = endpoint()
+    return (base[: -len("/chat/completions")] if base.endswith("/chat/completions") else base.rstrip("/")) + "/models"
+
+
+_available: dict[str, Any] = {"at": -1e9, "ids": None}
+
+
+def available_models(timeout: float = 4.0) -> list[str] | None:
+    """Model ids the key can list (GET /v1/models), cached for 60 s. None when it cannot be read.
+    Only ids are returned: never the key or any account detail."""
+    key = _api_key()
+    if not key or provider() != "caimex":
+        return None
+    now = time.monotonic()
+    if now - float(_available["at"]) < 60 and _available["ids"] is not None:
+        return list(_available["ids"])
+    req = urllib.request.Request(_models_url(), headers={"Authorization": f"Bearer {key}"}, method="GET")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = json.load(resp)
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        return None
+    rows = data.get("data", data) if isinstance(data, dict) else data
+    ids = sorted({str(r["id"]) for r in rows if isinstance(r, dict) and r.get("id")}) if isinstance(rows, list) else None
+    if ids is not None:
+        _available.update(at=now, ids=ids)
+    return ids
+
+
 _REDACT = [
     (re.compile(r"\b[\w.+-]+@[\w-]+(\.[\w-]+)+\b"), "[email]"),
     (re.compile(r"\b(?:https?://|www\.)[^\s,;)]*[^\s,;).]", re.I), "[link]"),

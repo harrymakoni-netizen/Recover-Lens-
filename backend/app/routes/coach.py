@@ -129,6 +129,19 @@ def status(db: Session = Depends(get_db)) -> dict[str, Any]:
     }
 
 
+@router.get("/models")
+def available(db: Session = Depends(get_db)) -> dict[str, Any]:
+    """Which models the key can list, next to the ones each task is set to use, so a model the key is
+    not allowed to call (HTTP 403) is easy to spot. Ids only: no key, no account detail."""
+    listed = coach.available_models()
+    tasks = {task: coach.models(task) for task in coach.TASKS}
+    return {
+        "provider": coach.provider(),
+        "listed": listed,
+        "tasks": {t: [{"model": m, "listed": (m in listed) if listed is not None else None} for m in ms] for t, ms in tasks.items()},
+    }
+
+
 def _check_allowed(db: Session, patient_id: Optional[str]) -> None:
     """A physiotherapist can switch the AI coach off for a patient; then no model is called."""
     if patient_id:

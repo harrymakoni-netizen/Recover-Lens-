@@ -33,6 +33,7 @@ def clean_env(monkeypatch):
                  "GEMINI_MODELS", "COACH_MODELS_FAST", "COACH_MODELS_PLAN", "COACH_MODELS_SAFETY", "COACH_SECOND_OPINION", "COACH_BUDGET_CHECK"):
         monkeypatch.delenv(name, raising=False)
     coach.reset_budget_cache()
+    coach._available.update(at=-1e9, ids=None)
 
 
 EXTRACTION = {"painLevel": 5, "bodyAreas": ["knee"], "symptoms": ["sore knee"], "energy": "low", "minutesAvailable": 10, "barriers": ["time"], "redFlags": []}
@@ -467,3 +468,29 @@ def test_physio_can_turn_the_ai_coach_off_and_see_the_audit_log(tmp_path, monkey
         assert log[0]["provider"] == "caimex" and log[0]["cost_usd"] == 0.0012 and log[0]["prompt"] == {"id": "comeback_message", "version": "v1"}
         assert c.get("/api/coach/events", params={"patient_id": "nobody"}).json() == []
         assert c.put("/api/patients/nobody/coach", json={"ai_allowed": False}).status_code == 404
+
+
+def test_models_endpoint_marks_models_the_key_cannot_list_and_never_shows_the_key(client, monkeypatch):
+    monkeypatch.setenv("CAIMEX_API_KEY", "secret-value")
+    monkeypatch.setenv("COACH_MODELS_SAFETY", "allowed-model,blocked-model")
+
+    def fake_urlopen(req, timeout=None):
+        assert req.full_url.endswith("/models") and req.get_method() == "GET"
+        return io.BytesIO(json.dumps({"data": [{"id": "allowed-model"}, {"id": "deepseek-v4-flash"}]}).encode())
+
+    monkeypatch.setattr(coach.urllib.request, "urlopen", fake_urlopen)
+    body = client.get("/api/coach/models").json()
+    assert body["listed"] == ["allowed-model", "deepseek-v4-flash"]
+    assert body["tasks"]["safety"] == [{"model": "allowed-model", "listed": True}, {"model": "blocked-model", "listed": False}]
+    assert "secret-value" not in str(body)
+
+
+def test_models_endpoint_says_unknown_when_the_list_cannot_be_read(client, monkeypatch):
+    monkeypatch.setenv("CAIMEX_API_KEY", "k")
+
+    def boom(req, timeout=None):
+        raise urllib.error.URLError("down")
+
+    monkeypatch.setattr(coach.urllib.request, "urlopen", boom)
+    body = client.get("/api/coach/models").json()
+    assert body["listed"] is None and all(row["listed"] is None for rows in body["tasks"].values() for row in rows)
