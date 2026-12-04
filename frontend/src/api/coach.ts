@@ -2,8 +2,9 @@
 import type { CoachDeps, CoachLanguage, MessageRequest, PlanRequest } from '../coach';
 import { api } from './client';
 
-// The server tries several models within 9 s; allow for the network on top of that.
-const COACH_TIMEOUT_MS = 12_000;
+// The server tries models within COACH_TIMEOUT_S (SPEC §17.4), which a slower CAIMEX model can need
+// 10-20 s for; allow for the network on top. The rules-only plan still follows when this runs out.
+const COACH_TIMEOUT_MS = 28_000; // TUNE: match the server's COACH_TIMEOUT_S plus network
 
 export function coachDeps(patientId?: string): CoachDeps {
   return {
