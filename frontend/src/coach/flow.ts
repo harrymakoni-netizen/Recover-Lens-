@@ -1,5 +1,6 @@
 // The check-in flow (SPEC §17.1): red flags → extraction → red flags again → plan → validator.
 // Pure TypeScript: the API calls are passed in, so every branch can be tested without a network.
+import type { CallMeta, SecondOpinion } from '../lib/aiMeta';
 import type { LibraryEntry } from './library';
 import { collectRedFlags } from './redFlags';
 import { redact } from './redact';
@@ -12,8 +13,15 @@ import { validatePlan, type Validated } from './validator';
 export type CoachLanguage = 'en' | 'sn' | 'nd';
 
 export interface CoachDeps {
-  extract(text: string, language: CoachLanguage): Promise<{ extraction: unknown; model: string }>;
-  plan(body: PlanRequest): Promise<{ plan: unknown; model: string }>;
+  extract(text: string, language: CoachLanguage): Promise<{ extraction: unknown; model: string; meta?: CallMeta; second_opinion?: SecondOpinion }>;
+  plan(body: PlanRequest): Promise<{ plan: unknown; model: string; meta?: CallMeta }>;
+}
+
+/** What the AI coach did for one check-in: each call's provider, model and cost, for "Why am I seeing this?". */
+export interface AiInfo {
+  read: CallMeta | null;
+  plan: CallMeta | null;
+  second: SecondOpinion | null;
 }
 
 export interface PlanRequest {
@@ -34,6 +42,7 @@ export type CoachOutcome =
       model: string | null;
       /** True when the AI coach was on but did not answer, so the rules made the plan. */
       fallback: boolean;
+      ai?: AiInfo;
     };
 
 /** What the one-tap answers already say, before any model call. */
@@ -82,10 +91,15 @@ export async function runCheckIn(
   if (!opts.useAi || opts.library.length === 0) return rules(chips, false);
 
   let extraction = chips;
+  let read: CallMeta | null = null;
+  let second: SecondOpinion | null = null;
   const text = redact(checkIn.text).text;
   if (text) {
     try {
-      const parsed = parseExtraction((await opts.deps.extract(text, opts.language)).extraction);
+      const res = await opts.deps.extract(text, opts.language);
+      read = res.meta ?? null;
+      second = res.second_opinion ?? null;
+      const parsed = parseExtraction(res.extraction);
       if (!parsed) return rules(chips, true);
       extraction = mergeExtraction(chips, parsed);
     } catch {
@@ -107,7 +121,7 @@ export async function runCheckIn(
     const result = validatePlan(proposed, { library: opts.library, extraction, redFlags: [], minutesAvailable: checkIn.minutes });
     // A model plan the validator emptied for reasons other than pain is no use: the rules try instead.
     if (result.plan.items.length === 0 && !result.changes.some((c) => c.reason === 'area_pain')) return rules(extraction, true);
-    return { kind: 'plan', result, extraction, source: 'model', model: res.model, fallback: false };
+    return { kind: 'plan', result, extraction, source: 'model', model: res.model, fallback: false, ai: { read, plan: res.meta ?? null, second } };
   } catch {
     return rules(extraction, true);
   }

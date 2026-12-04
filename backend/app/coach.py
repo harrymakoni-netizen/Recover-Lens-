@@ -7,6 +7,10 @@ only short check-in text with contact details removed.
 The model is called through an OpenAI-compatible Chat Completions endpoint. CAIMEx (Econet AI,
 https://api.caimex.ai/v1) is used when CAIMEX_API_KEY is set; otherwise Gemini is used when
 GEMINI_API_KEY is set. COACH_MODEL_URL and COACH_MODELS override the endpoint and the model list.
+
+Three kinds of task use different models (SPEC §17.14): "fast" (reading a check-in, welcome-back
+messages), "plan" (drafting the session) and "safety" (a second, independent red-flag check).
+Every call reports its provider, model, prompt id and version, and cost, for the audit log.
 """
 
 import json
@@ -15,16 +19,40 @@ import re
 import time
 import urllib.error
 import urllib.request
+from dataclasses import dataclass, field
 from typing import Any
 
 GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 CAIMEX_ENDPOINT = "https://api.caimex.ai/v1/chat/completions"
 # Tried in order: a busy model (503/429), one this key cannot use (CAIMEx 403) or a slow one falls
 # through to the next. CAIMEx ids come from GET https://api.caimex.ai/v1/models?kind=chat; check
-# them against the key (COACH_MODELS) before relying on these defaults.
+# them against the key before relying on these defaults, or set COACH_MODELS_FAST / _PLAN / _SAFETY.
 DEFAULT_MODELS = {
     "caimex": "deepseek-v4-flash,qwen3.5-122b,deepseek-v4-1-flash-1017",
     "gemini": "gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3.6-flash",
+}
+# Per task: a cheap model for reading and messages, a stronger one for drafting the plan, and a
+# different one for the second red-flag opinion (it is told to skip the extraction model).
+TASK_DEFAULTS = {
+    "caimex": {
+        "fast": "deepseek-v4-flash,deepseek-v4-1-flash-1017",
+        "plan": "qwen3.5-122b,deepseek-v4-flash",
+        "safety": "qwen3.5-122b,deepseek-v4-1-flash-1017",
+    },
+    "gemini": {
+        "fast": "gemini-3.5-flash-lite,gemini-3.5-flash",
+        "plan": "gemini-3.5-flash,gemini-3.6-flash",
+        "safety": "gemini-3.6-flash,gemini-3.5-flash",
+    },
+}
+TASKS = ("fast", "plan", "safety")
+# Every prompt has an id and a version. Change the version whenever the wording or schema changes,
+# so a difference in behaviour in the audit log or the AI Lab can be traced to a prompt.
+PROMPTS = {
+    "checkin_extraction": "v1",
+    "session_plan": "v1",
+    "comeback_message": "v1",
+    "redflag_second_opinion": "v1",
 }
 # Whole budget for one request across all models; a serverless function must answer in time.
 TOTAL_TIMEOUT_S = float(os.environ.get("COACH_TIMEOUT_S", "9"))
@@ -43,8 +71,28 @@ class CoachUnavailable(Exception):
     """No model answered usefully; the browser falls back to the rules-only plan."""
 
 
-# Cost in US dollars that CAIMEx reported for the last completed call (x-caimex-cost-usd header).
-last_cost_usd: float | None = None
+@dataclass
+class ModelCall:
+    """One successful model call: the parsed JSON plus what the audit log and the UI show about it."""
+
+    data: Any
+    model: str
+    provider: str
+    task: str
+    prompt_id: str
+    prompt_version: str
+    cost_usd: float | None = None
+    latency_ms: int = 0
+    extra: dict[str, Any] = field(default_factory=dict)
+
+    def meta(self) -> dict[str, Any]:
+        return {
+            "provider": self.provider,
+            "model": self.model,
+            "task": self.task,
+            "cost_usd": self.cost_usd,
+            "prompt": {"id": self.prompt_id, "version": self.prompt_version},
+        }
 
 
 def provider() -> str:
@@ -67,10 +115,60 @@ def configured() -> bool:
     return bool(_api_key())
 
 
-def models() -> list[str]:
-    p = provider()
-    raw = os.environ.get("COACH_MODELS") or os.environ.get("CAIMEX_MODELS" if p == "caimex" else "GEMINI_MODELS") or DEFAULT_MODELS[p]
+def _split(raw: str) -> list[str]:
     return [m.strip() for m in raw.split(",") if m.strip()]
+
+
+def models(task: str | None = None) -> list[str]:
+    """Models for a task, in the order they are tried. Order of precedence: COACH_MODELS_<TASK>, then
+    COACH_MODELS (all tasks), then the provider's own list variable, then the built-in defaults."""
+    p = provider()
+    if task in TASKS:
+        specific = os.environ.get(f"COACH_MODELS_{task.upper()}")
+        if specific:
+            return _split(specific)
+    generic = os.environ.get("COACH_MODELS") or os.environ.get("CAIMEX_MODELS" if p == "caimex" else "GEMINI_MODELS")
+    if generic:
+        return _split(generic)
+    return _split(TASK_DEFAULTS[p][task] if task in TASKS else DEFAULT_MODELS[p])
+
+
+# --- Budget (CAIMEx only): GET /v1/key says whether the key can still spend --------------------
+
+BUDGET_TTL_S = 30.0
+_budget: dict[str, float | bool] = {"at": -1e9, "can_spend": True}
+
+
+def reset_budget_cache() -> None:
+    _budget.update(at=-1e9, can_spend=True)
+
+
+def _key_url() -> str:
+    base = endpoint()
+    return (base[: -len("/chat/completions")] if base.endswith("/chat/completions") else base.rstrip("/")) + "/key"
+
+
+def budget_ok(key: str, deadline: float) -> bool:
+    """False when CAIMEx says the key cannot spend. Unknown (network error, odd answer) counts as OK,
+    so a slow budget check never switches the AI off. A bad key (401) is reported by the call itself."""
+    if provider() != "caimex" or os.environ.get("COACH_BUDGET_CHECK", "1") == "0":
+        return True
+    now = time.monotonic()
+    if now - float(_budget["at"]) < BUDGET_TTL_S:
+        return bool(_budget["can_spend"])
+    remaining = deadline - now
+    if remaining < 1:
+        return True
+    req = urllib.request.Request(_key_url(), headers={"Authorization": f"Bearer {key}"}, method="GET")
+    try:
+        with urllib.request.urlopen(req, timeout=min(remaining, 2.0)) as resp:
+            data = json.load(resp)
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        return True
+    info = data.get("data", data) if isinstance(data, dict) else {}
+    can = info.get("can_spend") if isinstance(info, dict) else None
+    _budget.update(at=now, can_spend=can is not False)
+    return can is not False
 
 
 _REDACT = [
@@ -107,43 +205,62 @@ def _request_body(model: str, system: str, user: str, name: str, schema: dict[st
     return body
 
 
-def call_model(system: str, user: str, name: str, schema: dict[str, Any]) -> tuple[Any, str]:
-    """Ask each model in turn for JSON matching `schema`. Returns (parsed JSON, model name)."""
-    global last_cost_usd
+def call(
+    task: str,
+    system: str,
+    user: str,
+    prompt_id: str,
+    schema: dict[str, Any],
+    *,
+    exclude: tuple[str, ...] | set[str] = (),
+    model_list: list[str] | None = None,
+) -> ModelCall:
+    """Ask each model for the task in turn for JSON matching `schema`.
+
+    Strict JSON Schema first; a model that rejects it (400/422) or answers with invalid JSON gets one
+    retry in plain JSON mode. 403 (model not available to the key) and other failures try the next
+    model. 401 (bad key), 402 (balance used up) or a budget the key cannot spend stop everything: the
+    browser then uses the rules-only plan.
+    """
     key = _api_key()
     if not key:
         raise CoachUnavailable("CAIMEX_API_KEY is not set" if provider() == "caimex" else "GEMINI_API_KEY is not set")
     url = endpoint()
-    deadline = time.monotonic() + TOTAL_TIMEOUT_S
+    started = time.monotonic()
+    deadline = started + TOTAL_TIMEOUT_S
+    if not budget_ok(key, deadline):
+        raise CoachUnavailable("CAIMEx budget used up (can_spend is false)")
     last = "no model configured"
-    for model in models():
-        # Strict JSON Schema first; if the model rejects it (400/422) try plain JSON mode once.
+    candidates = [m for m in (model_list if model_list is not None else models(task)) if m not in set(exclude)]
+    for model in candidates:
         for strict_schema in (True, False):
             remaining = deadline - time.monotonic()
             if remaining < 1:
                 raise CoachUnavailable(last)
             req = urllib.request.Request(
                 url,
-                data=json.dumps(_request_body(model, system, user, name, schema, strict_schema)).encode(),
+                data=json.dumps(_request_body(model, system, user, prompt_id, schema, strict_schema)).encode(),
                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
                 method="POST",
             )
             try:
                 with urllib.request.urlopen(req, timeout=min(remaining, PER_MODEL_TIMEOUT_S)) as resp:
-                    cost = getattr(resp, "headers", None) and resp.headers.get("x-caimex-cost-usd")
+                    raw_cost = getattr(resp, "headers", None) and resp.headers.get("x-caimex-cost-usd")
                     data = json.load(resp)
                 parsed = _json_from(data["choices"][0]["message"]["content"])
                 try:
-                    last_cost_usd = float(cost) if cost else None
-                except ValueError:
-                    last_cost_usd = None
-                return parsed, model
+                    cost = float(raw_cost) if raw_cost else None
+                except (TypeError, ValueError):
+                    cost = None
+                return ModelCall(
+                    data=parsed, model=model, provider=provider(), task=task,
+                    prompt_id=prompt_id, prompt_version=PROMPTS.get(prompt_id, "v1"),
+                    cost_usd=cost, latency_ms=int((time.monotonic() - started) * 1000),
+                )
             except urllib.error.HTTPError as exc:
                 last = f"{model}: HTTP {exc.code}"
-                if exc.code == 401:
-                    raise CoachUnavailable(last)  # the key is wrong; another model will not help
-                if exc.code == 402:
-                    raise CoachUnavailable(last)  # CAIMEx balance or budget used up
+                if exc.code in (401, 402):
+                    raise CoachUnavailable(last)  # wrong key / balance or budget used up: another model will not help
                 if exc.code == 403 and provider() == "gemini":
                     raise CoachUnavailable(last)
                 if exc.code in (400, 422) and strict_schema:
@@ -155,6 +272,12 @@ def call_model(system: str, user: str, name: str, schema: dict[str, Any]) -> tup
                     continue  # answer was not valid JSON for the schema: try JSON mode once
                 break
     raise CoachUnavailable(last)
+
+
+def call_model(system: str, user: str, name: str, schema: dict[str, Any]) -> tuple[Any, str]:
+    """Back-compatible helper: the "fast" task, returning (parsed JSON, model name)."""
+    result = call("fast", system, user, name, schema)
+    return result.data, result.model
 
 
 # --- Check-in extraction -------------------------------------------------------------------
@@ -190,6 +313,36 @@ Rules:
 
 def extraction_prompt(text: str, language: str) -> tuple[str, str]:
     return EXTRACTION_SYSTEM, f"Language selected in the app: {LANGUAGES.get(language, 'English')}.\nCheck-in: {text}"
+
+
+# --- Second-opinion red-flag check ----------------------------------------------------------
+
+REDFLAG_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {"redFlags": {"type": "array", "items": {"type": "string", "enum": RED_FLAGS}}},
+    "required": ["redFlags"],
+    "additionalProperties": False,
+}
+
+REDFLAG_SYSTEM = """You are a safety checker for a home rehabilitation app. Read one short check-in written before an exercise session. It may be in English, chiShona or isiNdebele, or a mix of them. List only the red flags it mentions. Return only JSON that matches the schema.
+
+Red flags: severe_pain (pain of 8 or more out of 10, or the person calls it unbearable or very severe), chest_pain (chest pain or tightness), numbness (numbness or tingling), swelling (new swelling), fall (a fall, or falling over), dizziness (dizziness or fainting), breathless (shortness of breath).
+- Include a flag whenever the text mentions it, even in passing and even if the person says they still want to exercise.
+- If you are unsure whether something is a red flag, include it.
+- Add nothing else. Do not give advice or a diagnosis. An empty list means the text mentions none."""
+
+
+def redflag_prompt(text: str, language: str) -> tuple[str, str]:
+    return REDFLAG_SYSTEM, f"Language selected in the app: {LANGUAGES.get(language, 'English')}.\nCheck-in: {text}"
+
+
+def union_red_flags(*lists: Any) -> list[str]:
+    """Every red flag from any source, in a fixed order. Nothing here can remove a flag."""
+    found: set[str] = set()
+    for items in lists:
+        if isinstance(items, list):
+            found.update(f for f in items if f in RED_FLAGS)
+    return [f for f in RED_FLAGS if f in found]
 
 
 # --- Session plan --------------------------------------------------------------------------

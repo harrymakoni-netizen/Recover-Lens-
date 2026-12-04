@@ -33,9 +33,13 @@ export interface Patient {
 /** One entry of the coach audit log (SPEC §17.3). */
 export interface CoachEvent {
   id: string;
-  kind: 'extract' | 'plan' | 'message';
+  kind: 'extract' | 'redflag_check' | 'plan' | 'message';
   created_at: string;
   model: string | null;
+  provider?: string | null;
+  prompt?: { id: string; version: string } | null;
+  /** From CAIMEx's x-caimex-cost-usd header; null when none was sent. */
+  cost_usd?: number | null;
   ok: boolean;
   latency_ms: number;
   input: Record<string, unknown> | null;

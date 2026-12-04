@@ -519,7 +519,7 @@
   "checkin.again": "Check in again",
   "checkin.empty": "No exercises fit today's limits. Rest today, and check in again tomorrow.",
   "checkin.why_title": "Why am I seeing this?",
-  "checkin.source_model": "Planned by the AI coach ({model}) and checked by safety rules.",
+  "checkin.source_model": "Planned by the AI coach and checked by the safety rules.",
   "checkin.source_rules": "Planned by the safety rules only, without AI.",
   "checkin.source_fallback": "The AI coach is not available right now, so the safety rules made this plan.",
   "checkin.technique_label": "Technique",
@@ -807,5 +807,11 @@
   "prog.target.knee_to_wall": "Shin tilt target (°)",
   "prog.target_hint.wall_sit": "{min}–{max}. The timer runs while the knee stays within 12° of this.",
   "prog.target_hint.lateral_step_down": "{min}–{max}. How far the free heel should lower; a 10 cm step is about 6.",
-  "prog.target_hint.knee_to_wall": "{min}–{max}. Forward shin tilt in degrees, camera set-up kept the same each time."
+  "prog.target_hint.knee_to_wall": "{min}–{max}. Forward shin tilt in degrees, camera set-up kept the same each time.",
+  "checkin.ai_calls": "AI coach calls",
+  "checkin.ai_read": "Reading your check-in: {call}",
+  "checkin.ai_second": "Second safety check: {call}",
+  "checkin.ai_plan": "Planning the session: {call}",
+  "pd.coach_prompt": "Prompt",
+  "pd.coach_kind.redflag_check": "Second safety check"
 }

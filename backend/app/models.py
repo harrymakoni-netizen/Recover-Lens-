@@ -120,9 +120,13 @@ class CoachEvent(SQLModel, table=True):
 
     id: str = Field(primary_key=True)
     patient_id: Optional[str] = Field(default=None, index=True)
-    kind: str  # extract | plan
+    kind: str  # extract | redflag_check | plan | message
     created_at: datetime = Field(default_factory=utcnow)
     model: Optional[str] = None
+    provider: Optional[str] = None  # caimex | gemini
+    prompt_id: Optional[str] = None
+    prompt_version: Optional[str] = None
+    cost_usd: Optional[float] = None  # from CAIMEx's x-caimex-cost-usd header, when it sent one
     ok: bool = True
     latency_ms: int = 0
     input_json: Optional[dict[str, Any]] = Field(default=None, sa_column=Column(JSON))

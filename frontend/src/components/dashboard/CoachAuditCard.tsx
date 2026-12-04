@@ -7,6 +7,7 @@ import type { CoachEvent } from '../../api/types';
 import { useApi } from '../../hooks/useApi';
 import { formatDateTime } from '../../i18n';
 import { useApp } from '../../lib/appContext';
+import { metaLine } from '../../lib/aiMeta';
 import { cn } from '../../lib/format';
 import { Badge, Card, CardTitle } from '../ui';
 
@@ -22,6 +23,9 @@ function summary(e: CoachEvent): { sent: string; got: string } {
   if (e.kind === 'plan') {
     const items = Array.isArray(out.items) ? (out.items as Array<Record<string, unknown>>).map((i) => `${i.exerciseId ?? i.exercise_id} ${i.sets}×${i.reps}`).join(', ') : '';
     return { sent: list(inp.library_ids), got: [items, String(out.why ?? '')].filter(Boolean).join(' — ') };
+  }
+  if (e.kind === 'redflag_check') {
+    return { sent: String(inp.text ?? ''), got: list(out.redFlags ?? out.red_flags) || '—' };
   }
   return { sent: [inp.nudge, inp.barrier].filter(Boolean).join(' · '), got: String(out.message ?? '') };
 }
@@ -87,12 +91,17 @@ export function CoachAuditCard({ patientId, allowed, onChanged }: { patientId: s
             return (
               <li key={e.id} className="rounded-xl bg-page p-3 text-sm">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">{t(`pd.coach_kind.${e.kind === 'extract' || e.kind === 'plan' ? e.kind : 'message'}`)}</span>
+                  <span className="font-medium">{t(`pd.coach_kind.${e.kind}`)}</span>
                   <Badge tone={e.ok ? 'good' : 'review'}>{e.ok ? t('pd.coach_ok') : t('pd.coach_fell_back')}</Badge>
                   <span className="text-xs text-navy-soft">
-                    {formatDateTime(e.created_at, lang)} · {e.model ?? '—'} · {t('pd.coach_ms', { n: e.latency_ms })}
+                    {formatDateTime(e.created_at, lang)} · {metaLine(e) || '—'} · {t('pd.coach_ms', { n: e.latency_ms })}
                   </span>
                 </div>
+                {e.prompt && (
+                  <p className="mt-0.5 text-xs text-navy-soft">
+                    {t('pd.coach_prompt')}: {e.prompt.id} {e.prompt.version}
+                  </p>
+                )}
                 {s.sent && (
                   <p className="mt-1 [overflow-wrap:anywhere]">
                     <span className="text-navy-soft">{t('pd.coach_sent')}</span> {s.sent}

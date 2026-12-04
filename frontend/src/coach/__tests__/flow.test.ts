@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { metaLine } from '../../lib/aiMeta';
 import { libraryFor, mergeExtraction, runCheckIn, EMPTY_EXTRACTION, type CheckIn, type CoachDeps } from '..';
 
 const library = libraryFor([
@@ -74,5 +75,46 @@ describe('check-in flow', () => {
       { ...EMPTY_EXTRACTION, painLevel: 6, minutesAvailable: 30, energy: 'low', bodyAreas: ['knee'], barriers: ['time'] },
     );
     expect(merged).toMatchObject({ painLevel: 6, minutesAvailable: 10, energy: 'ok', bodyAreas: ['knee'], barriers: ['time'] });
+  });
+});
+
+
+describe('CAIMEX call details and the second red-flag opinion (SPEC §17.14)', () => {
+  const meta = (model: string, cost: number | null) => ({ provider: 'caimex', model, task: 'fast', cost_usd: cost, prompt: { id: 'x', version: 'v1' } });
+
+  it('carries each call\'s provider, model and cost into the outcome for "Why am I seeing this?"', async () => {
+    const d = deps({
+      extract: vi.fn(async () => ({
+        extraction: extraction(),
+        model: 'deepseek-v4-flash',
+        meta: meta('deepseek-v4-flash', 0.0004),
+        second_opinion: { ok: true, model: 'qwen3.5-122b', provider: 'caimex', flags: [], added: [], cost_usd: 0.0009 },
+      })),
+      plan: vi.fn(async () => ({
+        plan: { items: [{ exerciseId: 'shoulder_abduction', sets: 2, reps: 8 }], technique: 'graded_tasks', why: 'Gentle today.' },
+        model: 'qwen3.5-122b',
+        meta: meta('qwen3.5-122b', 0.0021),
+      })),
+    });
+    const o = await run(checkIn({ text: 'tired today, 15 minutes' }), d);
+    if (o.kind !== 'plan') throw new Error('expected a plan');
+    expect(metaLine(o.ai?.read)).toBe('CAIMEX · deepseek-v4-flash · $0.0004');
+    expect(metaLine(o.ai?.plan)).toBe('CAIMEX · qwen3.5-122b · $0.0021');
+    expect(o.ai?.second?.model).toBe('qwen3.5-122b');
+  });
+
+  it('a red flag only the second model found stops the plan, and no plan is asked for', async () => {
+    const d = deps({
+      extract: vi.fn(async () => ({ extraction: extraction({ redFlags: ['fall'] }), model: 'm1', second_opinion: { ok: true, flags: ['fall'], added: ['fall'] } })),
+    });
+    expect(await run(checkIn({ text: 'Ndawira pasi mangwanani' }), d)).toEqual({ kind: 'red_flag', flags: ['fall'] });
+    expect(d.plan).not.toHaveBeenCalled();
+  });
+
+  it('formats the call line, leaving out what is not known', () => {
+    expect(metaLine({ provider: 'caimex', model: 'qwen3.5-122b', cost_usd: 0.0012 })).toBe('CAIMEX · qwen3.5-122b · $0.0012');
+    expect(metaLine({ provider: 'caimex', model: 'qwen3.5-122b', cost_usd: null })).toBe('CAIMEX · qwen3.5-122b');
+    expect(metaLine({ provider: 'gemini', model: 'g', cost_usd: 0.25 })).toBe('Gemini · g · $0.250');
+    expect(metaLine(null)).toBe('');
   });
 });

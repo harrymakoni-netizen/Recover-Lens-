@@ -599,7 +599,7 @@
   "checkin.again": "Zihloleni futhi",
   "checkin.empty": "Akukho ukuvocavoca okulingana lemingcele yalamuhla. Phumulani lamuhla, lizihlole futhi kusasa.",
   "checkin.why_title": "Kungani ngibona lokhu?",
-  "checkin.source_model": "Kuhlelwe ngumqeqeshi we-AI ({model}) njalo kwahlolwa yimithetho yokuphepha.",
+  "checkin.source_model": "Kuhlelwe yi-AI coach futhi kwahlolwa yimithetho yokuphepha.",
   "checkin.source_rules": "Kuhlelwe yimithetho yokuphepha kuphela, ngaphandle kwe-AI.",
   "checkin.source_fallback": "Umqeqeshi we-AI katholakali khathesi, ngakho imithetho yokuphepha yiyo eyenze loluhlelo.",
   "checkin.technique_label": "Indlela",
@@ -942,5 +942,11 @@
   "prog.target.knee_to_wall": "Inhloso yokugobeka komlenze (°)",
   "prog.target_hint.wall_sit": "{min}–{max}. Isikhathi siyahamba idolo lisemkhawulweni we-12° ukusuka lapha.",
   "prog.target_hint.lateral_step_down": "{min}–{max}. Isithende esikhululekileyo kumele sehle kangakanani; isitebhisi esingu-10 cm singu-6 nje.",
-  "prog.target_hint.knee_to_wall": "{min}–{max}. Ukugobeka komlenze phambili ngamadigri, ikhamera ibekwe ngokufanayo njalo."
+  "prog.target_hint.knee_to_wall": "{min}–{max}. Ukugobeka komlenze phambili ngamadigri, ikhamera ibekwe ngokufanayo njalo.",
+  "checkin.ai_calls": "Izingcingo ze-AI coach",
+  "checkin.ai_read": "Ukufunda lokho okubhalileyo: {call}",
+  "checkin.ai_second": "Ukuhlolwa kwesibili kokuphepha: {call}",
+  "checkin.ai_plan": "Ukuhlela isikhathi sokuzivocavoca: {call}",
+  "pd.coach_prompt": "Isiyalo",
+  "pd.coach_kind.redflag_check": "Ukuhlolwa kwesibili kokuphepha"
 }

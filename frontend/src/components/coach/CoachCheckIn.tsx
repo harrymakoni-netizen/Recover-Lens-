@@ -17,6 +17,7 @@ import {
 } from '../../coach';
 import { exerciseName } from '../../i18n';
 import { useApp } from '../../lib/appContext';
+import { metaLine } from '../../lib/aiMeta';
 import { recordCheckIn } from '../../lib/coachHistory';
 import { type CoachChoice, readCoachChoice, writeCoachChoice } from '../../lib/coachPrefs';
 import { cn } from '../../lib/format';
@@ -319,7 +320,7 @@ function Result({
     );
   }
 
-  const { result, source, model, fallback } = outcome;
+  const { result, source, fallback, ai } = outcome;
   const items = result.plan.items;
   const why = result.plan.why || (result.plan.whyKey ? t(result.plan.whyKey) : '');
 
@@ -373,7 +374,16 @@ function Result({
         </button>
         {open && (
           <div className="space-y-3 border-t border-line p-3 text-sm text-navy-soft">
-            <p>{source === 'model' ? t('checkin.source_model', { model: model ?? '' }) : fallback ? t('checkin.source_fallback') : t('checkin.source_rules')}</p>
+            <p>{source === 'model' ? t('checkin.source_model') : fallback ? t('checkin.source_fallback') : t('checkin.source_rules')}</p>
+            {source === 'model' && ai && (
+              <ul className="space-y-0.5 text-xs" aria-label={t('checkin.ai_calls')}>
+                {ai.read && <li>{t('checkin.ai_read', { call: metaLine(ai.read) })}</li>}
+                {ai.second?.ok && (
+                  <li>{t('checkin.ai_second', { call: metaLine({ provider: ai.second.provider, model: ai.second.model, cost_usd: ai.second.cost_usd }) })}</li>
+                )}
+                {ai.plan && <li>{t('checkin.ai_plan', { call: metaLine(ai.plan) })}</li>}
+              </ul>
+            )}
             <p>
               <span className="font-medium text-navy">{t('checkin.technique_label')}:</span> {t(`checkin.technique.${result.plan.technique}`)}
             </p>

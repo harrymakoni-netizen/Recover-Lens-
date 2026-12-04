@@ -1,7 +1,9 @@
 """Adaptive coach endpoints (SPEC §17). The answers are proposals: the browser validates them."""
 
+import os
 import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from typing import Annotated, Any, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -54,13 +56,20 @@ class PlanIn(BaseModel):
     minutes_available: Optional[int] = Field(None, ge=1, le=180)
 
 
-def _log(db: Session, kind: str, patient_id: Optional[str], started: float, inp: Any, out: Any, model: Optional[str], error: Optional[str]) -> None:
+def _log(
+    db: Session, kind: str, patient_id: Optional[str], started: float, inp: Any, out: Any,
+    call: Optional[coach.ModelCall], error: Optional[str], prompt_id: Optional[str] = None,
+) -> None:
     db.add(
         CoachEvent(
             id=str(uuid.uuid4()),
             patient_id=patient_id,
             kind=kind,
-            model=model,
+            model=call.model if call else None,
+            provider=call.provider if call else coach.provider(),
+            prompt_id=call.prompt_id if call else prompt_id,
+            prompt_version=call.prompt_version if call else (coach.PROMPTS.get(prompt_id or "") if prompt_id else None),
+            cost_usd=call.cost_usd if call else None,
             ok=error is None,
             latency_ms=int((time.monotonic() - started) * 1000),
             input_json=inp,
@@ -90,12 +99,13 @@ def message(body: MessageIn, db: Session = Depends(get_db)) -> dict[str, Any]:
     system, user = coach.message_prompt(body.language, body.nudge, body.barrier, body.days_since, body.active_days_28, body.total_active_days)
     inp = body.model_dump(exclude={"patient_id"})
     try:
-        out, model = coach.call_model(system, user, "comeback_message", coach.MESSAGE_SCHEMA)
+        result = coach.call("fast", system, user, "comeback_message", coach.MESSAGE_SCHEMA)
     except coach.CoachUnavailable as exc:
-        _log(db, "message", body.patient_id, started, inp, None, None, str(exc))
+        _log(db, "message", body.patient_id, started, inp, None, None, str(exc), "comeback_message")
         raise _unavailable(str(exc)) from exc
-    _log(db, "message", body.patient_id, started, inp, out, model, None)
-    return {"message": out.get("message", "") if isinstance(out, dict) else "", "model": model}
+    _log(db, "message", body.patient_id, started, inp, result.data, result, None)
+    out = result.data
+    return {"message": out.get("message", "") if isinstance(out, dict) else "", "model": result.model, "meta": result.meta()}
 
 
 @router.get("/status")
@@ -107,9 +117,15 @@ def status(db: Session = Depends(get_db)) -> dict[str, Any]:
         "configured": coach.configured(),
         "provider": coach.provider(),
         "models": coach.models(),
+        "tasks": {task: coach.models(task) for task in coach.TASKS},
+        "prompts": coach.PROMPTS,
+        "second_opinion": _second_opinion_on(),
         "last_call": None
         if last is None
-        else {"kind": last.kind, "ok": last.ok, "model": last.model, "at": last.created_at, "error": last.error},
+        else {
+            "kind": last.kind, "ok": last.ok, "model": last.model, "provider": last.provider,
+            "prompt": last.prompt_id, "at": last.created_at, "error": last.error,
+        },
     }
 
 
@@ -133,6 +149,9 @@ def list_events(patient_id: str, limit: int = 20, db: Session = Depends(get_db))
             "kind": e.kind,
             "created_at": e.created_at.isoformat().replace("+00:00", "Z") if e.created_at.tzinfo else e.created_at.isoformat() + "Z",
             "model": e.model,
+            "provider": e.provider,
+            "prompt": {"id": e.prompt_id, "version": e.prompt_version} if e.prompt_id else None,
+            "cost_usd": e.cost_usd,
             "ok": e.ok,
             "latency_ms": e.latency_ms,
             "input": e.input_json,
@@ -147,20 +166,89 @@ def _unavailable(reason: str) -> HTTPException:
     return HTTPException(503, {"error": "The coach model is unavailable", "reason": reason, "fallback": "rules"})
 
 
+def _second_opinion_on() -> bool:
+    return os.environ.get("COACH_SECOND_OPINION", "1") != "0"
+
+
+# The reading of a check-in with no information in it, used when only the second opinion answered.
+_EMPTY_EXTRACTION: dict[str, Any] = {
+    "painLevel": None, "bodyAreas": [], "symptoms": [], "energy": None,
+    "minutesAvailable": None, "barriers": [], "redFlags": [],
+}
+
+
 @router.post("/extract")
 def extract(body: ExtractIn, db: Session = Depends(get_db)) -> dict[str, Any]:
+    """Read a check-in, and ask a second, different model to list red flags only (SPEC §17.14).
+
+    Red flags from either model are united: a flag can be added here, never cleared. The browser
+    unites them again with its own plain-code rules before it decides anything.
+    """
     _check_allowed(db, body.patient_id)
     started = time.monotonic()
     text = coach.redact(body.text)
     system, user = coach.extraction_prompt(text, body.language)
     inp = {"text": text, "language": body.language}
-    try:
-        out, model = coach.call_model(system, user, "checkin_extraction", coach.EXTRACTION_SCHEMA)
-    except coach.CoachUnavailable as exc:
-        _log(db, "extract", body.patient_id, started, inp, None, None, str(exc))
-        raise _unavailable(str(exc)) from exc
-    _log(db, "extract", body.patient_id, started, inp, out, model, None)
-    return {"extraction": out, "model": model}
+    r_system, r_user = coach.redflag_prompt(text, body.language)
+
+    def read() -> coach.ModelCall:
+        return coach.call("fast", system, user, "checkin_extraction", coach.EXTRACTION_SCHEMA)
+
+    def second() -> coach.ModelCall:
+        # A different model from the one that reads the check-in.
+        return coach.call("safety", r_system, r_user, "redflag_second_opinion", coach.REDFLAG_SCHEMA, exclude=set(coach.models("fast")[:1]))
+
+    main: Optional[coach.ModelCall] = None
+    main_error: Optional[str] = None
+    other: Optional[coach.ModelCall] = None
+    other_error: Optional[str] = None
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        f_main = pool.submit(read)
+        f_other = pool.submit(second) if _second_opinion_on() else None
+        try:
+            main = f_main.result()
+        except coach.CoachUnavailable as exc:
+            main_error = str(exc)
+        if f_other is not None:
+            try:
+                other = f_other.result()
+            except coach.CoachUnavailable as exc:
+                other_error = str(exc)
+
+    if main is not None:
+        _log(db, "extract", body.patient_id, started, inp, main.data, main, None)
+    else:
+        _log(db, "extract", body.patient_id, started, inp, None, None, main_error, "checkin_extraction")
+    if f_other is not None:
+        if other is not None:
+            _log(db, "redflag_check", body.patient_id, started, inp, other.data, other, None)
+        else:
+            _log(db, "redflag_check", body.patient_id, started, inp, None, None, other_error, "redflag_second_opinion")
+
+    other_flags = coach.union_red_flags(other.data.get("redFlags") if other is not None and isinstance(other.data, dict) else [])
+    if main is None:
+        if other_flags:
+            # The reading failed but the second opinion found a red flag: that still stops the plan.
+            extraction = {**_EMPTY_EXTRACTION, "redFlags": other_flags}
+            assert other is not None
+            return {"extraction": extraction, "model": other.model, "meta": other.meta(), "degraded": True,
+                    "second_opinion": {"ok": True, "model": other.model, "flags": other_flags, "added": other_flags, "cost_usd": other.cost_usd}}
+        raise _unavailable(main_error or "no model answered")
+
+    extraction = dict(main.data) if isinstance(main.data, dict) else dict(_EMPTY_EXTRACTION)
+    first_flags = coach.union_red_flags(extraction.get("redFlags"))
+    extraction["redFlags"] = coach.union_red_flags(first_flags, other_flags)
+    second_info: dict[str, Any]
+    if f_other is None:
+        second_info = {"ok": False, "reason": "off"}
+    elif other is None:
+        second_info = {"ok": False, "reason": other_error}
+    else:
+        second_info = {
+            "ok": True, "model": other.model, "provider": other.provider, "flags": other_flags,
+            "added": [f for f in other_flags if f not in first_flags], "cost_usd": other.cost_usd,
+        }
+    return {"extraction": extraction, "model": main.model, "meta": main.meta(), "second_opinion": second_info}
 
 
 @router.post("/plan")
@@ -176,9 +264,9 @@ def plan(body: PlanIn, db: Session = Depends(get_db)) -> dict[str, Any]:
     system, user = coach.plan_prompt(extraction, library, body.minutes_available, body.language)
     inp = {"extraction": extraction, "library_ids": ids, "minutes_available": body.minutes_available, "language": body.language}
     try:
-        out, model = coach.call_model(system, user, "session_plan", coach.plan_schema(ids))
+        result = coach.call("plan", system, user, "session_plan", coach.plan_schema(ids))
     except coach.CoachUnavailable as exc:
-        _log(db, "plan", body.patient_id, started, inp, None, None, str(exc))
+        _log(db, "plan", body.patient_id, started, inp, None, None, str(exc), "session_plan")
         raise _unavailable(str(exc)) from exc
-    _log(db, "plan", body.patient_id, started, inp, out, model, None)
-    return {"plan": out, "model": model}
+    _log(db, "plan", body.patient_id, started, inp, result.data, result, None)
+    return {"plan": result.data, "model": result.model, "meta": result.meta()}

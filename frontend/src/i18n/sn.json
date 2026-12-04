@@ -599,7 +599,7 @@
   "checkin.again": "Zviongororei zvakare",
   "checkin.empty": "Hapana rovedzo inokodzera miganhu yanhasi. Zororai nhasi, mozviongorora zvakare mangwana.",
   "checkin.why_title": "Sei ndiri kuona izvi?",
-  "checkin.source_model": "Zvarongwa nemurairidzi weAI ({model}) uye zvaongororwa nemitemo yekuchengeteka.",
+  "checkin.source_model": "Yakarongwa neAI coach uye yakaongororwa nemitemo yekuchengeteka.",
   "checkin.source_rules": "Zvarongwa nemitemo yekuchengeteka chete, pasina AI.",
   "checkin.source_fallback": "Murairidzi weAI haawanikwe parizvino, saka mitemo yekuchengeteka ndiyo yagadzira hurongwa uhu.",
   "checkin.technique_label": "Nzira",
@@ -942,5 +942,11 @@
   "prog.target.knee_to_wall": "Chinangwa chekukotama kwegumbo (°)",
   "prog.target_hint.wall_sit": "{min}–{max}. Wachi inofamba ibvi richiramba mukati me12° kubva pano.",
   "prog.target_hint.lateral_step_down": "{min}–{max}. Kuti chitsitsinho chinodzika zvakadini; chikwiriso che10 cm chinenge 6.",
-  "prog.target_hint.knee_to_wall": "{min}–{max}. Kukotama kwegumbo kumberi mumadhigirii, kamera yakaiswa zvakafanana nguva dzose."
+  "prog.target_hint.knee_to_wall": "{min}–{max}. Kukotama kwegumbo kumberi mumadhigirii, kamera yakaiswa zvakafanana nguva dzose.",
+  "checkin.ai_calls": "Mafoni eAI coach",
+  "checkin.ai_read": "Kuverenga zvamakanyora: {call}",
+  "checkin.ai_second": "Kuongorora kwechipiri kwekuchengeteka: {call}",
+  "checkin.ai_plan": "Kurongedza seshoni: {call}",
+  "pd.coach_prompt": "Mirayiro",
+  "pd.coach_kind.redflag_check": "Kuongorora kwechipiri kwekuchengeteka"
 }
