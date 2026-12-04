@@ -405,6 +405,16 @@ def test_status_reports_configuration_routing_and_the_last_call_without_the_key(
     assert client.get("/api/coach/status").json()["configured"] is False
 
 
+def test_the_provider_is_caimex_unless_only_a_gemini_key_is_set(monkeypatch):
+    assert coach.provider() == "caimex" and coach.configured() is False  # no key at all: CAIMEX, not configured
+    monkeypatch.setenv("GEMINI_API_KEY", "g")
+    assert coach.provider() == "gemini" and coach.configured() is True  # Gemini only as the fallback
+    monkeypatch.setenv("CAIMEX_API_KEY", "c")
+    assert coach.provider() == "caimex"
+    monkeypatch.setenv("COACH_PROVIDER", "gemini")
+    assert coach.provider() == "gemini"
+
+
 def test_status_names_the_caimex_models_per_task(client, monkeypatch):
     monkeypatch.setenv("CAIMEX_API_KEY", "secret-value")
     body = client.get("/api/coach/status").json()

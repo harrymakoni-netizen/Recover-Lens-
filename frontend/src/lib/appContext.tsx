@@ -3,6 +3,7 @@ import { type ReactNode, createContext, useCallback, useContext, useEffect, useM
 import { type T, type Vars, translate } from '../i18n';
 import type { Lang } from '../voice/phrases';
 import { voice } from '../voice/voiceEngine';
+import { currentDemo } from './demoMode';
 import { type DisplayPrefs, applyDisplay, readDisplay, saveDisplay } from './display';
 
 export { LANGUAGES } from '../i18n';
@@ -42,7 +43,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const l = stored('rl.lang');
     return l === 'sn' || l === 'nd' ? l : 'en';
   });
-  const [patientId, setPatientIdState] = useState(() => stored('rl.patient') ?? DEFAULT_PATIENT_ID);
+  // Demo mode (?demo=1) opens the sample patient the tour uses; the patient can still be changed afterwards.
+  const [patientId, setPatientIdState] = useState(() => {
+    const demo = currentDemo();
+    if (demo.on && stored('rl.demo.applied') !== demo.patientId) {
+      store('rl.demo.applied', demo.patientId);
+      store('rl.patient', demo.patientId);
+      return demo.patientId;
+    }
+    return stored('rl.patient') ?? DEFAULT_PATIENT_ID;
+  });
   const [display, setDisplayState] = useState<DisplayPrefs>(() => {
     const prefs = readDisplay();
     applyDisplay(prefs); // before the first paint, so text never jumps in size

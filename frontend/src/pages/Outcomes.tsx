@@ -1,6 +1,7 @@
 // Outcome simulation (SPEC §17.6). Simulated people, labelled as such everywhere (CLAUDE.md rule 8):
 // how the adaptive loop behaves under stated assumptions, not evidence that it works on people.
 import { FlaskConical, Info, ShieldCheck } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useMemo } from 'react';
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Card, CardTitle } from '../components/ui';
@@ -209,7 +210,10 @@ export default function Outcomes() {
           ))}
         </dl>
         <p className="mt-3 text-sm text-navy-soft">
-          {t('out.safety_red_split', { rules: run.redFlagRules, model: run.redFlagModel })} {t('out.safety_note')}
+          {t('out.safety_red_split', { rules: run.redFlagRules, model: run.redFlagModel })} {t('out.safety_note')}{' '}
+          <Link to="/ai-lab" className="font-medium text-teal-dark underline">
+            {t('out.ai_lab_link')}
+          </Link>
         </p>
         <details className="mt-3 text-sm">
           <summary className="min-h-10 cursor-pointer py-2 font-medium text-teal-dark">{t('out.safety_details')}</summary>

@@ -16,6 +16,7 @@ const PatientDetail = lazy(() => import('./pages/PatientDetail'));
 const CoachPortal = lazy(() => import('./pages/CoachPortal'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Outcomes = lazy(() => import('./pages/Outcomes'));
+const AiLab = lazy(() => import('./pages/AiLab'));
 
 function Loading() {
   return (
@@ -44,6 +45,7 @@ export default function App() {
               <Route path="/coach" element={<CoachPortal />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/outcomes" element={<Outcomes />} />
+              <Route path="/ai-lab" element={<AiLab />} />
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>

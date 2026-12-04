@@ -156,7 +156,17 @@ The Hack2skill upgrade (SPEC §17) turns RecoverLens into an adaptive recovery-a
 - **FHIR R4 export** beside the CSV on Patient Detail.
 - Everything works without the model: the rules-only plan and translated templates take over.
 
-To use the model, set `CAIMEX_API_KEY` (and optionally `COACH_MODELS`, exact CAIMEx model ids) on the backend; `GEMINI_API_KEY` still works as a fallback (on Vercel: Project Settings, Environment Variables). Without it the app falls back to the rules-only plan. Try it with `npm run coach:check -- http://localhost:8000` against a running backend.
+To use the model, set `CAIMEX_API_KEY` on the backend (on Vercel: Project Settings, Environment Variables; never commit it). Optional: `COACH_MODELS_FAST`, `COACH_MODELS_PLAN`, `COACH_MODELS_SAFETY` (exact CAIMEx ids from `GET https://api.caimex.ai/v1/models?kind=chat`), `COACH_SECOND_OPINION=0`, `COACH_BUDGET_CHECK=0`. `GEMINI_API_KEY` is only a fallback when there is no CAIMEx key. All variables are in SPEC §17.4. Without a key the app uses the rules-only plan. Try it with `npm run coach:check -- http://localhost:8000` against a running backend.
+
+**Econet E-Novate (branch `caimex-enovate`, SPEC §17.14):** per-task CAIMEx models, a budget check before each call, the cost of each call shown in "Why am I seeing this?" and the physio log, a second red-flag opinion from a different model (a flag can be added, never cleared), prompt versions, a read-only **AI Lab** page (`/ai-lab`) and a **demo mode** (`/?demo=1`: sample patient, three-minute tour, labelled as sample data).
+
+**AI Lab evaluation** (needs a CAIMEX key; the page is empty until it has been run):
+
+```sh
+cd backend
+CAIMEX_API_KEY=... python -m scripts.ai_lab --models deepseek-v4-flash,qwen3.5-122b --out ../frontend/src/sim/aiLab.json
+cd ../frontend && npm run build        # the page reads the file at build time
+```
 
 ## For clinicians and patients
 

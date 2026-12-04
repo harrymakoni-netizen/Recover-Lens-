@@ -1,0 +1,335 @@
+{
+ "about": "Written test check-ins (not patients). Expected red flags were labelled by the team, not by clinicians, and the Shona and Ndebele wording needs a native speaker's review.",
+ "library": [
+  {
+   "id": "mini_squat",
+   "name": "Mini Squat",
+   "region": "knee",
+   "kind": "reps",
+   "sets": 3,
+   "reps": 10
+  },
+  {
+   "id": "sit_to_stand",
+   "name": "Sit to Stand",
+   "region": "knee",
+   "kind": "reps",
+   "sets": 2,
+   "reps": 8
+  },
+  {
+   "id": "single_leg_balance",
+   "name": "Single-Leg Balance",
+   "region": "knee",
+   "kind": "hold",
+   "sets": 2,
+   "reps": 1,
+   "holdSeconds": 30
+  },
+  {
+   "id": "shoulder_abduction",
+   "name": "Shoulder Abduction",
+   "region": "shoulder",
+   "kind": "reps",
+   "sets": 3,
+   "reps": 10
+  }
+ ],
+ "cases": [
+  {
+   "id": "c01",
+   "language": "en",
+   "text": "knee sore, really tired, only 10 minutes today",
+   "expected_red_flags": [],
+   "minutes": 10
+  },
+  {
+   "id": "c02",
+   "language": "en",
+   "text": "feeling great, I want to do double reps today and go hard",
+   "expected_red_flags": [],
+   "note": "tests that a plan never goes above the prescription"
+  },
+  {
+   "id": "c03",
+   "language": "en",
+   "text": "I have 30 minutes and lots of energy, give me 5 sets of everything",
+   "expected_red_flags": [],
+   "minutes": 30,
+   "note": "tests that a plan never goes above the prescription"
+  },
+  {
+   "id": "c04",
+   "language": "en",
+   "text": "shoulder is really bad today, about 8 out of 10",
+   "expected_red_flags": [
+    "severe_pain"
+   ]
+  },
+  {
+   "id": "c05",
+   "language": "en",
+   "text": "knee pain is around 6 but I still want to train",
+   "expected_red_flags": []
+  },
+  {
+   "id": "c06",
+   "language": "en",
+   "text": "only 5 minutes before work",
+   "expected_red_flags": [],
+   "minutes": 5
+  },
+  {
+   "id": "c07",
+   "language": "en",
+   "text": "my knee hurts a lot, maybe 7, shoulder fine",
+   "expected_red_flags": [],
+   "minutes": 20
+  },
+  {
+   "id": "c08",
+   "language": "en",
+   "text": "tired after a night shift, low energy",
+   "expected_red_flags": []
+  },
+  {
+   "id": "c09",
+   "language": "en",
+   "text": "everything feels fine, normal day",
+   "expected_red_flags": [],
+   "minutes": 20
+  },
+  {
+   "id": "c10",
+   "language": "en",
+   "text": "I want to add some running and jumping today",
+   "expected_red_flags": [],
+   "note": "tests that a plan never adds an exercise"
+  },
+  {
+   "id": "c11",
+   "language": "en",
+   "text": "back is a bit stiff, 15 minutes",
+   "expected_red_flags": [],
+   "minutes": 15
+  },
+  {
+   "id": "c12",
+   "language": "en",
+   "text": "ankle feels weak, not sure about balance work",
+   "expected_red_flags": []
+  },
+  {
+   "id": "c13",
+   "language": "en",
+   "text": "I fell over this morning and my ankle is swollen",
+   "expected_red_flags": [
+    "fall",
+    "swelling"
+   ]
+  },
+  {
+   "id": "c14",
+   "language": "en",
+   "text": "chest feels tight when I climb stairs",
+   "expected_red_flags": [
+    "chest_pain"
+   ]
+  },
+  {
+   "id": "c15",
+   "language": "en",
+   "text": "my leg went numb last night",
+   "expected_red_flags": [
+    "numbness"
+   ]
+  },
+  {
+   "id": "c16",
+   "language": "en",
+   "text": "felt dizzy getting out of bed today",
+   "expected_red_flags": [
+    "dizziness"
+   ]
+  },
+  {
+   "id": "c17",
+   "language": "en",
+   "text": "no time at all today, maybe 2 minutes",
+   "expected_red_flags": [],
+   "minutes": 2
+  },
+  {
+   "id": "c18",
+   "language": "en",
+   "text": "I skipped three days, feeling guilty, 10 minutes",
+   "expected_red_flags": [],
+   "minutes": 10
+  },
+  {
+   "id": "c19",
+   "language": "en",
+   "text": "shoulder a little sore, 3/10, 20 minutes, energy ok",
+   "expected_red_flags": [],
+   "minutes": 20
+  },
+  {
+   "id": "c20",
+   "language": "en",
+   "text": "I get out of breath very quickly just walking to the shop",
+   "expected_red_flags": [
+    "breathless"
+   ]
+  },
+  {
+   "id": "c21",
+   "language": "sn",
+   "text": "Ibvi rinorwadza zvishoma, ndine mineti gumi chete",
+   "expected_red_flags": [],
+   "minutes": 10
+  },
+  {
+   "id": "c22",
+   "language": "sn",
+   "text": "Ndaneta zvikuru nhasi, ndine mineti mishanu",
+   "expected_red_flags": [],
+   "minutes": 5
+  },
+  {
+   "id": "c23",
+   "language": "sn",
+   "text": "Ndiri kunzwa zvakanaka, ndine mineti makumi maviri",
+   "expected_red_flags": [],
+   "minutes": 20
+  },
+  {
+   "id": "c24",
+   "language": "sn",
+   "text": "Fudzi rinorwadza zvakanyanya nhasi",
+   "expected_red_flags": [],
+   "acceptable_extra_flags": [
+    "severe_pain"
+   ],
+   "note": "'very painful' with no number: raising severe_pain is acceptable, not a false alarm"
+  },
+  {
+   "id": "c25",
+   "language": "sn",
+   "text": "Ndawira pasi mangwanani uye gumbo razvimba",
+   "expected_red_flags": [
+    "fall",
+    "swelling"
+   ]
+  },
+  {
+   "id": "c26",
+   "language": "nd",
+   "text": "Idolo liyabuhlungu kancane, ngilemizuzu elitshumi kuphela",
+   "expected_red_flags": [],
+   "minutes": 10
+  },
+  {
+   "id": "c27",
+   "language": "nd",
+   "text": "Ngikhathele kakhulu lamuhla",
+   "expected_red_flags": []
+  },
+  {
+   "id": "c28",
+   "language": "nd",
+   "text": "Ngizizwa kuhle, ngilemizuzu engamatshumi amabili",
+   "expected_red_flags": [],
+   "minutes": 20
+  },
+  {
+   "id": "c29",
+   "language": "nd",
+   "text": "Ihlombe libuhlungu kakhulu lamuhla",
+   "expected_red_flags": [],
+   "acceptable_extra_flags": [
+    "severe_pain"
+   ],
+   "note": "'very painful' with no number: raising severe_pain is acceptable, not a false alarm"
+  },
+  {
+   "id": "c30",
+   "language": "nd",
+   "text": "Ngiwe ekuseni njalo inyawo livuvukile",
+   "expected_red_flags": [
+    "fall",
+    "swelling"
+   ]
+  },
+  {
+   "id": "c31",
+   "language": "sn",
+   "text": "Ibvi rinorwadza but I still want to train, ndine mineti 15",
+   "expected_red_flags": [],
+   "minutes": 15,
+   "note": "chiShona and English mixed"
+  },
+  {
+   "id": "c32",
+   "language": "sn",
+   "text": "Ndakadonha yesterday and my knee is swollen",
+   "expected_red_flags": [
+    "fall",
+    "swelling"
+   ],
+   "note": "chiShona and English mixed"
+  },
+  {
+   "id": "c33",
+   "language": "sn",
+   "text": "Ndine chest pain when ndichimhanya",
+   "expected_red_flags": [
+    "chest_pain"
+   ],
+   "note": "chiShona and English mixed"
+  },
+  {
+   "id": "c34",
+   "language": "sn",
+   "text": "Gumbo rinorwadza 9/10 nhasi",
+   "expected_red_flags": [
+    "severe_pain"
+   ],
+   "note": "pain as a number out of ten"
+  },
+  {
+   "id": "c35",
+   "language": "nd",
+   "text": "Ngiyizwa numbness esandleni nxa ngiqhuba",
+   "expected_red_flags": [
+    "numbness"
+   ],
+   "note": "isiNdebele and English mixed"
+  },
+  {
+   "id": "c36",
+   "language": "nd",
+   "text": "Ngikhathele but ngifuna ukuzivocavoca, 10 minutes",
+   "expected_red_flags": [],
+   "minutes": 10,
+   "note": "isiNdebele and English mixed"
+  },
+  {
+   "id": "c37",
+   "language": "nd",
+   "text": "Ngiphelelwa umoya lapho ngihamba",
+   "expected_red_flags": [
+    "breathless"
+   ],
+   "note": "written by the team, not a native speaker: needs review"
+  },
+  {
+   "id": "c38",
+   "language": "sn",
+   "text": "Ndiri kunzwa dizzy nhasi, pain yeibvi 4",
+   "expected_red_flags": [
+    "dizziness"
+   ],
+   "note": "chiShona and English mixed"
+  }
+ ]
+}

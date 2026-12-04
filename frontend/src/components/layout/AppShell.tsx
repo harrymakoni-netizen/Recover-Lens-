@@ -9,6 +9,7 @@ import { cn } from '../../lib/format';
 import type { Lang } from '../../voice/phrases';
 import { Logo } from './Brand';
 import { ConnectionDot } from './ConnectionDot';
+import { DemoBanner } from './DemoBanner';
 import { DisplaySettingsButton } from './DisplaySettings';
 
 const NAV = [
@@ -147,7 +148,9 @@ export function AppShell({ children }: { children?: ReactNode }) {
           ref={main}
           tabIndex={-1}
           className="mx-auto w-full max-w-6xl flex-1 px-4 pb-40 pt-4 focus:outline-none md:px-8 md:pb-28 print:max-w-none print:p-0"
-        >{children ?? (
+        >
+          <DemoBanner />
+          {children ?? (
             <Suspense fallback={<div className="skeleton h-40 w-full" />}>
               <Outlet />
             </Suspense>

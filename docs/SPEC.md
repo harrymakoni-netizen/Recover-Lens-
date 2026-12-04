@@ -718,13 +718,18 @@ The coach turns RecoverLens from a tracker into an adaptive recovery-adherence l
 | Variable | Default | Purpose |
 |---|---|---|
 | `CAIMEX_API_KEY` | none | CAIMEx key (workspace key from API Keys). Without any key the endpoints answer 503 and the app uses the rules-only plan |
-| `COACH_MODELS` | `deepseek-v4-flash,qwen3.5-122b,deepseek-v4-1-flash-1017` | Exact CAIMEx model ids (see `GET /v1/models?kind=chat`), tried in order; a busy (503/429), unavailable (403) or slow model falls through; 401 and 402 (bad key, balance used up) stop at once |
-| `COACH_PROVIDER` | auto | `caimex` or `gemini`; auto picks CAIMEx when `CAIMEX_API_KEY` is set |
+| `COACH_MODELS_FAST` | `deepseek-v4-flash,deepseek-v4-1-flash-1017` | Models for reading check-ins and welcome-back messages (cheap), tried in order (§17.14) |
+| `COACH_MODELS_PLAN` | `qwen3.5-122b,deepseek-v4-flash` | Models for drafting the session (stronger) |
+| `COACH_MODELS_SAFETY` | `qwen3.5-122b,deepseek-v4-1-flash-1017` | Models for the second red-flag opinion; the first FAST model is skipped so it is a different one |
+| `COACH_MODELS` | none | One list for every task (overrides the defaults; a `COACH_MODELS_<TASK>` still wins for its task). Exact CAIMEx ids: `GET /v1/models?kind=chat`. A busy (503/429), unavailable (403) or slow model falls through; 401 and 402 (bad key, balance used up) stop at once |
+| `COACH_PROVIDER` | `caimex` | `caimex` or `gemini`. Gemini is used only when it has a key and there is no CAIMEx key |
+| `COACH_SECOND_OPINION` | `1` | `0` switches the second red-flag opinion off (one fewer call per check-in) |
+| `COACH_BUDGET_CHECK` | `1` | `0` skips the `GET /v1/key` budget check before each CAIMEx call |
 | `GEMINI_API_KEY`, `GEMINI_MODELS` | none | Fallback provider when no CAIMEx key is set |
 | `COACH_TIMEOUT_S` | 9 | Budget for one request across all models |
 | `COACH_MODEL_TIMEOUT_S` | 5 | Cap per model, so one that hangs cannot use the whole budget |
 
-`GET /api/coach/status` reports whether a key is configured, the model chain and the last call's result (no model call, never the key).
+`GET /api/coach/status` reports whether a key is configured, the provider, the models per task, the prompt versions and the last call's result (no model call, never the key).
 
 `npm run coach:check -- http://localhost:8000` runs sample check-ins through a running API and the validator.
 
@@ -839,3 +844,17 @@ Three more live exercises, each measuring something the others do not. All thres
 - **Limits, stated plainly:** the wall sit does not measure contact with the wall; the person is asked to keep their back flat on it and the torso-lean observation checks the visible posture. Knee-to-wall reports degrees only; a centimetre distance would need a calibrated reference. Step-down depth is a relative measure from the front view.
 - The working leg is chosen on the intro screen (`chooseSide`; `SessionEngine.setSide`). The clinician's value comes from the programme editor (`programTarget`) and replaces the default (`targetValue`).
 - Engine additions: `holdGate` in `stepHold`, `freeLegLower` and `shinTilt` primary metrics, signed shin tilt and shin length in `geometry.ts`, `heelCheck: 'tracked'`, descent timing in `RepCounter`, `avg_descent_s` stored per session.
+
+### 17.14 CAIMEX routing, second opinion, AI Lab and demo mode (Econet E-Novate Hackathon)
+
+Branch `caimex-enovate`. The coach runs on CAIMEx (Econet AI's model gateway). Plain code still decides everything: the models only propose.
+
+- **Per-task models.** `fast` (reading a check-in, welcome-back messages), `plan` (drafting the session) and `safety` (second red-flag opinion), each with its own list (§17.4). Each call returns a `ModelCall`: provider, model, task, prompt id and version, cost and latency.
+- **Errors.** Strict JSON Schema first; a 400/422 or invalid JSON retries the same model once in JSON mode. 403 (model not available to the key), 429 and 5xx try the next model. 401 and 402 stop at once. In every case the browser uses the rules-only plan.
+- **Budget.** Before a CAIMEx call the server reads `GET /v1/key` (kept for 30 s). `can_spend: false` goes straight to the rules-only plan with no model call. If the budget cannot be read the AI stays on.
+- **Cost and prompt versions.** The cost comes from the `x-caimex-cost-usd` response header. Every call is logged with provider, model, prompt id and version, and cost. "Why am I seeing this?" shows "CAIMEX · model · $cost" for the reading, the second opinion and the plan; the physio's AI log shows the same plus the prompt version. Prompts: `checkin_extraction`, `session_plan`, `comeback_message`, `redflag_second_opinion` (`PROMPTS` in `coach.py`; change a version when the wording or schema changes).
+- **Second red-flag opinion** (`POST /api/coach/extract`). In parallel with the reading, a different model lists red flags only (strict schema). The flags from the browser's plain-code rules, the reading and the second opinion are united; a flag can be added, never cleared. If the reading fails but the second opinion finds a flag, the red-flag path still triggers. If the second opinion fails the reading still goes ahead and the log says so.
+- **AI Lab** (`/ai-lab`, linked from Outcomes). Read-only. `cd backend && CAIMEX_API_KEY=... python -m scripts.ai_lab --models a,b,c --out ../frontend/src/sim/aiLab.json` runs 38 written check-ins (English, chiShona, isiNdebele and code-switched; 14 with an expected red flag) through each model: red flags caught and missed (reading, second opinion, both together), false alarms, plans that break the prescription, failed calls, cost and latency per check-in. The page lists misses and failures, says what the file does not show, and shows an honest empty state when no file exists. The expected red flags are labelled by the team, not clinicians; no results are shipped until the script has been run with a real key.
+- **Demo mode** (`?demo=1`, optionally `&patient=<id>`; `?demo=0` leaves). Opens the sample patient (Tendai by default) with a banner that says the patient and history are sample data, and a four-step tour: check-in and plan, start an exercise, physio view, AI Lab. The banner is in the app shell, never on the camera screen. It is kept for the browser tab.
+- **When CAIMEx or the network fails.** CAIMEx errors give the rules-only plan ("The AI coach is not available right now, so the safety rules made this plan."). If the whole API is unreachable the app shows cached data with the Offline dot, never an empty "Reconnecting" screen.
+- **Native-speaker review needed:** the consent and Privacy wording now naming CAIMEX (Econet AI), the AI Lab page, the demo banner and the new "AI coach calls" lines in chiShona and isiNdebele. The Ndebele and Shona code-switched test check-ins were written by the team.

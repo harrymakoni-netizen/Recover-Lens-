@@ -414,7 +414,9 @@ export default function Home() {
         )}
       </Card>
 
-      <ExerciseLibrary onStart={start} />
+      <div id="exercise-library">
+        <ExerciseLibrary onStart={start} />
+      </div>
       <Disclaimer />
       {checkIn}
     </div>

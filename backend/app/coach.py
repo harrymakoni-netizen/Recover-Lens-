@@ -96,11 +96,12 @@ class ModelCall:
 
 
 def provider() -> str:
-    """"caimex" when COACH_PROVIDER says so or a CAIMEx key is set (and nothing says otherwise), else "gemini"."""
+    """CAIMEx unless COACH_PROVIDER says otherwise. Gemini is only the fallback when there is a Gemini key
+    and no CAIMEx key; with no key at all the provider is still CAIMEx (not configured)."""
     choice = os.environ.get("COACH_PROVIDER", "").strip().lower()
     if choice in DEFAULT_MODELS:
         return choice
-    return "caimex" if os.environ.get("CAIMEX_API_KEY") else "gemini"
+    return "gemini" if os.environ.get("GEMINI_API_KEY") and not os.environ.get("CAIMEX_API_KEY") else "caimex"
 
 
 def _api_key() -> str | None:
