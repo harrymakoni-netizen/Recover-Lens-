@@ -862,11 +862,11 @@
   "lab.live_title": "The whole system, run on the live app",
   "lab.live_intro": "The same {n} written check-ins went through the deployed app: the CAIMEX models, then the plain-code safety rules and the validator. Run on {date}. Counts are per check-in.",
   "lab.live_rf_title": "Red flags: {n} check-ins with an expected red flag",
-  "lab.live_first": "First model caught",
-  "lab.live_second": "Second model caught",
-  "lab.live_second_added": "Second model caught what the first missed",
-  "lab.live_both": "Both models together caught",
-  "lab.live_rules": "Plain-code rules caught",
+  "lab.live_first": "First model: found an expected flag",
+  "lab.live_second": "Second model: found an expected flag",
+  "lab.live_second_added": "Second model: added a flag the first missed",
+  "lab.live_both": "Both together: found an expected flag",
+  "lab.live_rules": "Plain-code rules: found an expected flag",
   "lab.live_stopped": "The app stopped the session",
   "lab.live_of": "{a} of {b}",
   "lab.live_fa_title": "False alarms: {n} check-ins with no expected red flag",
@@ -890,5 +890,6 @@
   "lab.live_example": "One real prompt and its structured response",
   "lab.live_example_system": "System prompt ({id} {version})",
   "lab.live_example_user": "Check-in sent to the model",
-  "lab.live_example_response": "Structured response"
+  "lab.live_example_response": "Structured response",
+  "lab.live_findings": "What this run shows"
 }

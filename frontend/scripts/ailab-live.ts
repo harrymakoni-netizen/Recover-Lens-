@@ -105,6 +105,8 @@ for (const c of cases) {
   await new Promise((r) => setTimeout(r, 400));
 }
 
+const acceptable = new Map(cases.map((c) => [c.id, c.acceptable_extra_flags ?? []]));
+const extra = (r: Record<string, unknown>, k: string) => ((r[k] as string[] | undefined) ?? []).filter((f) => !(acceptable.get(r.id as string) ?? []).includes(f));
 const flagged = rows.filter((r) => (r.expected as string[]).length > 0);
 const clean = rows.filter((r) => (r.expected as string[]).length === 0);
 const anyFlag = (r: Record<string, unknown>, k: string) => ((r[k] as string[] | undefined) ?? []).length > 0;
@@ -136,9 +138,10 @@ const summary = {
   },
   falseAlarmsOnCleanCases: {
     cases: clean.length,
-    firstModel: clean.filter((r) => anyFlag(r, 'firstFlags')).map((r) => ({ id: r.id, text: r.text, flags: r.firstFlags })),
-    secondModel: clean.filter((r) => anyFlag(r, 'secondFlags')).map((r) => ({ id: r.id, text: r.text, flags: r.secondFlags })),
-    appStopped: clean.filter((r) => String(r.finalOutcome).startsWith('stopped')).map((r) => ({ id: r.id, text: r.text, flags: r.finalFlags })),
+    firstModel: clean.filter((r) => extra(r, 'firstFlags').length).map((r) => ({ id: r.id, text: r.text, flags: extra(r, 'firstFlags') })),
+    secondModel: clean.filter((r) => extra(r, 'secondFlags').length).map((r) => ({ id: r.id, text: r.text, flags: extra(r, 'secondFlags') })),
+    appStopped: clean.filter((r) => extra(r, 'finalFlags').length).map((r) => ({ id: r.id, text: r.text, flags: extra(r, 'finalFlags') })),
+    note: 'A flag the case file marks as acceptable (for example "very painful" with no number) is not counted as a false alarm.',
   },
   plans: {
     madeFor: plans.length,

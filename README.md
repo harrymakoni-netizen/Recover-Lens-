@@ -244,3 +244,8 @@ Other hosts: the frontend also works on Netlify (`public/_redirects`, with `VITE
 - Test with a screen-reader user (TalkBack on Android) and a low-vision user, and have native speakers check the new accessibility wording too.
 - Have native speakers check the Shona and Ndebele text (`frontend/src/voice/phrases.ts`, `frontend/src/i18n/sn.json`, `nd.json`).
 - Test on iPhone Safari and Android Chrome over HTTPS (camera, speech unlock, GPU→CPU fallback).
+
+### AI Lab on the live app
+
+`cd frontend && npx tsx scripts/ailab-live.ts https://recoverlens-econet.vercel.app` runs the 38 written check-ins through the deployed app (models, plain-code rules, validator) and writes `frontend/src/sim/aiLabLive.json`, which `/ai-lab` shows. SPEC §17.15.
+

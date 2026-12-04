@@ -35,6 +35,8 @@ export interface LiveRun {
   failures: Array<{ id: string; extractError: string | null; secondReason: string | null }>;
   latencyMs: { extractP50: number | null; extractP95: number | null; planP50: number | null; planP95: number | null };
   costUsd: { total: number; perCheckin: number | null };
+  /** Plain statements of what the run shows, written from the counts (including where the second opinion added nothing). */
+  findings?: string[];
   example?: { promptId: string; version: string; system: string; user: string; response: unknown };
 }
 
@@ -67,6 +69,7 @@ export function parseLiveRun(raw: unknown): LiveRun | null {
     failures: Array.isArray(raw.failures) ? (raw.failures as LiveRun['failures']) : [],
     latencyMs: l as unknown as LiveRun['latencyMs'],
     costUsd: c as unknown as LiveRun['costUsd'],
+    findings: Array.isArray(raw.findings) ? raw.findings.map(String) : undefined,
     example: isObj(raw.example) ? (raw.example as unknown as LiveRun['example']) : undefined,
   };
 }

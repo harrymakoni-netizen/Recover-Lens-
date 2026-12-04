@@ -162,6 +162,17 @@ function LiveRunCard({ r }: { r: LiveRun }) {
         ]}
       </dl>
 
+      {r.findings && r.findings.length > 0 && (
+        <>
+          <h2 className="mt-4 text-base font-semibold">{t('lab.live_findings')}</h2>
+          <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">
+            {r.findings.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </>
+      )}
+
       <details className="mt-4">
         <summary className="min-h-10 cursor-pointer py-2 font-medium text-teal-dark">{t('lab.live_details')}</summary>
         <Cases title={t('lab.live_not_stopped')} items={e.appDidNotStop} show={(c) => `${(c.expected ?? []).join(', ')} → ${c.finalOutcome ?? ''}`} />
