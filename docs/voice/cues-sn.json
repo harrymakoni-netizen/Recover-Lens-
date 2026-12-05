@@ -1,0 +1,950 @@
+[
+ {
+  "order": 1,
+  "key": "cal_low_light",
+  "text": "Tarisai kuchiedza kuti kamera ikuonei zvakajeka.",
+  "english": "Face the light so the camera can see you clearly."
+ },
+ {
+  "order": 2,
+  "key": "cal_move_center",
+  "text": "Mirai pakati.",
+  "english": "Move to the centre."
+ },
+ {
+  "order": 3,
+  "key": "cal_move_closer",
+  "text": "Swederai pedyo zvishoma.",
+  "english": "Move a little closer."
+ },
+ {
+  "order": 4,
+  "key": "cal_no_person",
+  "text": "Mirai pamberi pekamera.",
+  "english": "Stand in front of the camera."
+ },
+ {
+  "order": 5,
+  "key": "cal_ready",
+  "text": "Zvakanaka, magadzirira.",
+  "english": "Great, you're ready."
+ },
+ {
+  "order": 6,
+  "key": "cal_show_arms",
+  "text": "Handioni ruoko rwenyu. Tendeukai rutivi kuti pfudzi, gokora neruoko ruonekwe.",
+  "english": "I can't see your arm. Turn sideways so your shoulder, elbow and hand are in view."
+ },
+ {
+  "order": 7,
+  "key": "cal_show_feet",
+  "text": "Dzokerai shure kusvikira ndaona mitezo yetsoka dzose.",
+  "english": "Move back until I can see both ankles."
+ },
+ {
+  "order": 8,
+  "key": "cal_step_back",
+  "text": "Dzokerai shure kusvikira muviri wenyu wose waonekwa.",
+  "english": "Step back until your whole body is visible."
+ },
+ {
+  "order": 9,
+  "key": "cg.cal_low_light",
+  "text": "Vatendeutsirei kuchiedza kuti kamera ivaone.",
+  "english": "Turn them towards the light so the camera can see them."
+ },
+ {
+  "order": 10,
+  "key": "cg.cal_move_center",
+  "text": "Kumbirai vamire pakati pechiratidziro.",
+  "english": "Ask them to move to the centre of the screen."
+ },
+ {
+  "order": 11,
+  "key": "cg.cal_move_closer",
+  "text": "Swededzai foni pedyo zvishoma.",
+  "english": "Move the phone a little closer."
+ },
+ {
+  "order": 12,
+  "key": "cg.cal_no_person",
+  "text": "Nongedzai kamera kumunhu ari kurovedza muviri.",
+  "english": "Point the camera at the person exercising."
+ },
+ {
+  "order": 13,
+  "key": "cg.cal_ready",
+  "text": "Zvakanaka, vagadzirira.",
+  "english": "Great, they are ready."
+ },
+ {
+  "order": 14,
+  "key": "cg.cal_step_back",
+  "text": "Dzosai foni shure kusvikira muviri wavo wose waonekwa.",
+  "english": "Move the phone back until their whole body is visible."
+ },
+ {
+  "order": 15,
+  "key": "cg.session_complete",
+  "text": "Mapedza. Maita zvakanaka mose.",
+  "english": "Session complete. Well done to you both."
+ },
+ {
+  "order": 16,
+  "key": "session_complete",
+  "text": "Mapedza. Maita zvakanaka.",
+  "english": "Session complete. Well done."
+ },
+ {
+  "order": 17,
+  "key": "guided_rest",
+  "text": "Zororai kwechinguva.",
+  "english": "Rest for a moment."
+ },
+ {
+  "order": 18,
+  "key": "ws_rest",
+  "text": "Seti yapera. Simukai muzorore, mozoenda zvakare.",
+  "english": "Set complete. Slide up and rest, then go again."
+ },
+ {
+  "order": 19,
+  "key": "cg.safety_stop",
+  "text": "Mirai kana vakanzwa marwadzo akapinza, dzungu kana kufa ganzu.",
+  "english": "Stop if they feel sharp pain, dizziness or numbness."
+ },
+ {
+  "order": 20,
+  "key": "safety_stop",
+  "text": "Mirai kana mukanzwa marwadzo akapinza, dzungu kana kufa ganzu.",
+  "english": "Stop if you feel sharp pain, dizziness or numbness."
+ },
+ {
+  "order": 21,
+  "key": "abd_intro",
+  "text": "Mirai makatwasuka, maoko ari parutivi. Simudzai maoko ose kurutivi kusvika pamapfudzi.",
+  "english": "Stand tall, arms by your sides. Raise both arms out to the side, up to shoulder height."
+ },
+ {
+  "order": 22,
+  "key": "abd_raise_higher",
+  "text": "Edzai kusvika pamapfudzi.",
+  "english": "Try to reach shoulder height."
+ },
+ {
+  "order": 23,
+  "key": "abd_raising",
+  "text": "Simudzai maoko kurutivi zvishoma nezvishoma.",
+  "english": "Raise your arms slowly out to the side."
+ },
+ {
+  "order": 24,
+  "key": "abd_top",
+  "text": "Mirai makadaro, maoko ari pamapfudzi.",
+  "english": "Hold at shoulder height."
+ },
+ {
+  "order": 25,
+  "key": "cg.abd_intro",
+  "text": "Kumbirai vamire vakatwasuka, maoko ari parutivi, vozosimudza maoko ose kusvika pamapfudzi.",
+  "english": "Ask them to stand tall with arms by their sides, then raise both arms out to shoulder height."
+ },
+ {
+  "order": 26,
+  "key": "cg.abd_raise_higher",
+  "text": "Vabatsirei kusimudza ruoko zvishoma kumusoro.",
+  "english": "Help them raise their arm a little higher."
+ },
+ {
+  "order": 27,
+  "key": "cg.abd_raising",
+  "text": "Kumbirai vasimudze maoko kurutivi zvishoma nezvishoma.",
+  "english": "Ask them to raise their arms slowly out to the side."
+ },
+ {
+  "order": 28,
+  "key": "cg.abd_top",
+  "text": "Kumbirai vamire vakadaro, maoko ari pamapfudzi.",
+  "english": "Ask them to hold at shoulder height."
+ },
+ {
+  "order": 29,
+  "key": "cg.chest_up",
+  "text": "Kumbirai vasimudze chipfuva.",
+  "english": "Ask them to keep their chest up."
+ },
+ {
+  "order": 30,
+  "key": "cg.curl_bend_more",
+  "text": "Vabatsirei kukotamisa gokora zvishoma zvakare.",
+  "english": "Help them bend the elbow a little more."
+ },
+ {
+  "order": 31,
+  "key": "cg.curl_intro",
+  "text": "Vatendeutsei rutivi rwavo rwakatarisa kamera. Kumbirai vakotamise gokora vaunze ruoko kumusoro, vozodzikisa zvishoma nezvishoma.",
+  "english": "Turn them side-on to the camera. Ask them to bend the elbow to bring the hand up, then lower slowly."
+ },
+ {
+  "order": 32,
+  "key": "cg.curl_no_swing",
+  "text": "Kumbirai vachengete muviri wakadzikama.",
+  "english": "Ask them to keep their body still."
+ },
+ {
+  "order": 33,
+  "key": "cg.curl_raising",
+  "text": "Kumbirai vakotamise gokora vasimudze zvishoma nezvishoma.",
+  "english": "Ask them to bend the elbow and lift slowly."
+ },
+ {
+  "order": 34,
+  "key": "cg.dont_arch_back",
+  "text": "Onai kuti havakombamisi musana.",
+  "english": "Make sure they don't arch their back."
+ },
+ {
+  "order": 35,
+  "key": "cg.flex_intro",
+  "text": "Vatendeutsei rutivi rwavo rwakatarisa kamera. Kumbirai vasimudze ruoko kumberi uye kumusoro.",
+  "english": "Turn them side-on to the camera. Ask them to raise their arm forward and up."
+ },
+ {
+  "order": 36,
+  "key": "cg.flex_raise_higher",
+  "text": "Vabatsirei kusimudza ruoko zvishoma kumusoro.",
+  "english": "Help them raise their arm a little higher."
+ },
+ {
+  "order": 37,
+  "key": "cg.flex_raising",
+  "text": "Kumbirai vasimudze ruoko kumberi uye kumusoro.",
+  "english": "Ask them to raise their arm forward and up."
+ },
+ {
+  "order": 38,
+  "key": "cg.hold",
+  "text": "Kumbirai vamire vakadaro.",
+  "english": "Ask them to hold."
+ },
+ {
+  "order": 39,
+  "key": "cg.keep_elbow_straight",
+  "text": "Kumbirai vatambanudze gokora.",
+  "english": "Ask them to keep their elbow straight."
+ },
+ {
+  "order": 40,
+  "key": "cg.keep_elbows_straight",
+  "text": "Kumbirai vatambanudze magokora.",
+  "english": "Ask them to keep their elbows straight."
+ },
+ {
+  "order": 41,
+  "key": "cg.keep_elbows_straight_one",
+  "text": "Kumbirai vatambanudze gokora.",
+  "english": "Ask them to keep their elbow straight."
+ },
+ {
+  "order": 42,
+  "key": "cg.keep_hips_level",
+  "text": "Kumbirai vachengete chiuno chakaenzana.",
+  "english": "Ask them to keep their hips level."
+ },
+ {
+  "order": 43,
+  "key": "cg.keep_torso_upright",
+  "text": "Kumbirai vatwasanudze musana.",
+  "english": "Ask them to keep their back straight."
+ },
+ {
+  "order": 44,
+  "key": "cg.knee_over_toes_single",
+  "text": "Kumbirai vachengete ibvi rakatarisa zvigunwe.",
+  "english": "Ask them to keep their knee over their toes."
+ },
+ {
+  "order": 45,
+  "key": "cg.knees_over_toes",
+  "text": "Kumbirai vachengete mabvi akatarisa zvigunwe.",
+  "english": "Ask them to push their knees out over their toes."
+ },
+ {
+  "order": 46,
+  "key": "cg.lower_slowly",
+  "text": "Kumbirai vadzikise zvishoma nezvishoma.",
+  "english": "Ask them to lower slowly."
+ },
+ {
+  "order": 47,
+  "key": "cg.pace_tiring",
+  "text": "Vava kunonoka zvishoma. Vasiyei vaite zvishoma nezvishoma, vozorora kana vachida.",
+  "english": "They're slowing down. Let them take their time, and rest if they need to."
+ },
+ {
+  "order": 48,
+  "key": "cg.raise_both_evenly",
+  "text": "Kumbirai vasimudze maoko ose zvakaenzana.",
+  "english": "Ask them to raise both arms evenly."
+ },
+ {
+  "order": 49,
+  "key": "cg.slb_intro",
+  "text": "Mirai pedyo kuti muvabatsire. Kumbirai vasimudze tsoka imwe vamire vakadzikama.",
+  "english": "Stay close for support. Ask them to lift one foot and hold."
+ },
+ {
+  "order": 50,
+  "key": "cg.slb_lift",
+  "text": "Kumbirai vasimudze tsoka imwe.",
+  "english": "Ask them to lift one foot."
+ },
+ {
+  "order": 51,
+  "key": "cg.slb_switch",
+  "text": "Kumbirai vaise tsoka pasi vochinja gumbo.",
+  "english": "Ask them to put their foot down and switch legs."
+ },
+ {
+  "order": 52,
+  "key": "cg.squat_bend",
+  "text": "Kumbirai vakotamise mabvi zvishoma nezvishoma.",
+  "english": "Ask them to bend their knees slowly."
+ },
+ {
+  "order": 53,
+  "key": "cg.squat_intro",
+  "text": "Kumbirai vakotamise mabvi zvishoma, vozosimuka zvakare.",
+  "english": "Ask them to bend their knees slightly, then stand back up."
+ },
+ {
+  "order": 54,
+  "key": "cg.squat_stand",
+  "text": "Kumbirai vasimuke zvakare.",
+  "english": "Ask them to stand back up."
+ },
+ {
+  "order": 55,
+  "key": "cg.step_back_into_view",
+  "text": "Gadzirisai foni kuti muviri wavo wose uonekwe zvakare.",
+  "english": "Move the phone so their whole body is visible again."
+ },
+ {
+  "order": 56,
+  "key": "cg.sts_intro",
+  "text": "Kumbirai vasimuke zvakakwana pachigaro, vozogara pasi zvishoma nezvishoma.",
+  "english": "Ask them to stand up fully from the chair, then sit back down slowly."
+ },
+ {
+  "order": 57,
+  "key": "cg.sts_sit",
+  "text": "Kumbirai vagare pasi zvishoma nezvishoma.",
+  "english": "Ask them to sit down slowly."
+ },
+ {
+  "order": 58,
+  "key": "cg.sts_stand",
+  "text": "Kumbirai vasimuke.",
+  "english": "Ask them to stand up."
+ },
+ {
+  "order": 59,
+  "key": "cg.weight_even",
+  "text": "Kumbirai vagove huremu zvakaenzana.",
+  "english": "Ask them to keep their weight even."
+ },
+ {
+  "order": 60,
+  "key": "chair30_intro",
+  "text": "Peterai maoko pachipfuva. Kana kuverenga kwatanga, simukai zvizere mogara pasi kakawanda sezvamunogona zvakachengeteka mumasekondi makumi matatu.",
+  "english": "Arms crossed on your chest. When the count starts, stand up fully and sit down as many times as you safely can in 30 seconds."
+ },
+ {
+  "order": 61,
+  "key": "chair30_time_up",
+  "text": "Nguva yapera. Maita zvakanaka.",
+  "english": "Time's up. Well done."
+ },
+ {
+  "order": 62,
+  "key": "chest_up",
+  "text": "Simudzai chipfuva chenyu.",
+  "english": "Keep your chest up."
+ },
+ {
+  "order": 63,
+  "key": "curl_bend_more",
+  "text": "Edzai kukotamisa gokora zvishoma zvakare.",
+  "english": "Try to bend your elbow a little more."
+ },
+ {
+  "order": 64,
+  "key": "curl_intro",
+  "text": "Mirai rutivi rwenyu rwakatarisa kamera, ruoko rwakatwasuka parutivi. Kotamisai gokora muunze ruoko kumusoro, mozodzikisa zvishoma nezvishoma.",
+  "english": "Stand side-on to the camera, arm straight by your side. Bend your elbow to bring your hand up, then lower slowly."
+ },
+ {
+  "order": 65,
+  "key": "curl_lower",
+  "text": "Zvino dzikisai zvishoma nezvishoma, kusvika pasi.",
+  "english": "Now lower slowly, all the way down."
+ },
+ {
+  "order": 66,
+  "key": "curl_no_swing",
+  "text": "Chengetai muviri wakadzikama. Musazungunusa.",
+  "english": "Keep your body still. Don't swing."
+ },
+ {
+  "order": 67,
+  "key": "curl_raising",
+  "text": "Kotamisai gokora musimudze zvishoma nezvishoma.",
+  "english": "Bend your elbow and lift slowly."
+ },
+ {
+  "order": 68,
+  "key": "curl_top",
+  "text": "Mirai kumusoro kwechinguva.",
+  "english": "Pause at the top."
+ },
+ {
+  "order": 69,
+  "key": "dont_arch_back",
+  "text": "Musakombamisa musana wenyu.",
+  "english": "Don't arch your back."
+ },
+ {
+  "order": 70,
+  "key": "flex_intro",
+  "text": "Mirai rutivi rwenyu rwakatarisa kamera. Simudzai ruoko kumberi uye kumusoro, musana wakatwasuka.",
+  "english": "Stand side-on to the camera. Raise your arm forward and up, keeping your back straight."
+ },
+ {
+  "order": 71,
+  "key": "flex_raise_higher",
+  "text": "Edzai kusimudza ruoko zvishoma kumusoro.",
+  "english": "Try to raise your arm a little higher."
+ },
+ {
+  "order": 72,
+  "key": "flex_raising",
+  "text": "Simudzai ruoko kumberi uye kumusoro.",
+  "english": "Raise your arm forward and up."
+ },
+ {
+  "order": 73,
+  "key": "heel_slide_intro",
+  "text": "Kweverai chitsitsinho kwamuri, mozochidzosera kunze.",
+  "english": "Slide your heel towards you, then slide it back out."
+ },
+ {
+  "order": 74,
+  "key": "hold",
+  "text": "Mirai makadaro.",
+  "english": "Hold."
+ },
+ {
+  "order": 75,
+  "key": "hold_paused",
+  "text": "Simudzai tsoka zvakare kuti tienderere.",
+  "english": "Lift your foot again to continue."
+ },
+ {
+  "order": 76,
+  "key": "hr_higher",
+  "text": "Simukai zvishoma zvakare pamino.",
+  "english": "Rise a little higher onto your toes."
+ },
+ {
+  "order": 77,
+  "key": "hr_intro",
+  "text": "Batai chigaro. Simukai mumire pamino, mozodzikisa zvitsitsinho zvishoma nezvishoma.",
+  "english": "Hold the chair. Rise up onto your toes, then lower your heels slowly."
+ },
+ {
+  "order": 78,
+  "key": "hr_lower",
+  "text": "Dzikisai zvitsitsinho zvishoma nezvishoma.",
+  "english": "Lower your heels slowly."
+ },
+ {
+  "order": 79,
+  "key": "hr_up",
+  "text": "Simukai mumire pamino.",
+  "english": "Rise up onto your toes."
+ },
+ {
+  "order": 80,
+  "key": "kc_bend",
+  "text": "Kotamisai ibvi muunze chitsitsinho kumusoro.",
+  "english": "Bend your knee and bring your heel up."
+ },
+ {
+  "order": 81,
+  "key": "kc_bend_more",
+  "text": "Unzai chitsitsinho kumusoro zvishoma zvakare.",
+  "english": "Bring your heel up a little higher."
+ },
+ {
+  "order": 82,
+  "key": "kc_intro",
+  "text": "Batai chigaro. Kotamisai ibvi riri pedyo nekamera muunze chitsitsinho kumusoro kumashure, mozodzikisa zvishoma nezvishoma.",
+  "english": "Hold the chair. Bend the knee nearer the camera to bring your heel up behind you, then lower slowly."
+ },
+ {
+  "order": 83,
+  "key": "keep_elbow_straight",
+  "text": "Tambanudzai gokora renyu.",
+  "english": "Keep your elbow straight."
+ },
+ {
+  "order": 84,
+  "key": "keep_elbows_straight",
+  "text": "Tambanudzai magokora enyu.",
+  "english": "Keep your elbows straight."
+ },
+ {
+  "order": 85,
+  "key": "keep_elbows_straight_one",
+  "text": "Tambanudzai gokora renyu.",
+  "english": "Keep your elbow straight."
+ },
+ {
+  "order": 86,
+  "key": "keep_heels_down",
+  "text": "Chengetai zvitsitsinho zvenyu pasi.",
+  "english": "Keep your heels on the floor."
+ },
+ {
+  "order": 87,
+  "key": "keep_hips_level",
+  "text": "Chengetai chiuno chenyu chakaenzana.",
+  "english": "Keep your hips level."
+ },
+ {
+  "order": 88,
+  "key": "keep_knees_straight",
+  "text": "Chengetai mabvi akatwasuka.",
+  "english": "Keep your knees straight."
+ },
+ {
+  "order": 89,
+  "key": "keep_torso_upright",
+  "text": "Chengetai muviri wenyu wakatwasuka.",
+  "english": "Keep your torso upright."
+ },
+ {
+  "order": 90,
+  "key": "knee_over_toes_single",
+  "text": "Chengetai ibvi renyu rakatarisa zvigunwe.",
+  "english": "Keep your knee over your toes."
+ },
+ {
+  "order": 91,
+  "key": "knees_over_toes",
+  "text": "Chengetai mabvi enyu akatarisa zvigunwe.",
+  "english": "Push your knees out over your toes."
+ },
+ {
+  "order": 92,
+  "key": "ktw_back",
+  "text": "Zvino dzokai zvishoma nezvishoma.",
+  "english": "Now return slowly."
+ },
+ {
+  "order": 93,
+  "key": "ktw_forward",
+  "text": "Unzai ibvi kumberi. Chengetai chitsitsinho pasi.",
+  "english": "Bring your knee forward. Keep the heel down."
+ },
+ {
+  "order": 94,
+  "key": "ktw_further",
+  "text": "Edzai kuunza ibvi padyo nemadziro zvishoma.",
+  "english": "Try to bring your knee a little closer to the wall."
+ },
+ {
+  "order": 95,
+  "key": "ktw_intro",
+  "text": "Tarisai madziro, tsoka yekumberi yakasiyana nawo nehupamhi hweruoko. Chengetai chitsitsinho pasi mouya neibvi kumberi, mozodzoka.",
+  "english": "Face the wall, front foot a hand's width away. Keep your heel down and bring your knee forward, then return."
+ },
+ {
+  "order": 96,
+  "key": "land_softly",
+  "text": "Dzikai zvinyoronyoro.",
+  "english": "Land softly."
+ },
+ {
+  "order": 97,
+  "key": "lower_slowly",
+  "text": "Zvino dzikisai zvishoma nezvishoma.",
+  "english": "Now lower slowly."
+ },
+ {
+  "order": 98,
+  "key": "pace_tiring",
+  "text": "Mava kunonoka zvishoma. Itai zvishoma nezvishoma, uye zororai kana muchida.",
+  "english": "You're slowing down. Take your time, and rest if you need to."
+ },
+ {
+  "order": 99,
+  "key": "pendulum_swing_intro",
+  "text": "Zendamirai patafura, ruoko rurembere rwakasununguka. Rutenderedzei zvinyoronyoro mudenderedzwa diki.",
+  "english": "Lean on a table and let your arm hang loose. Swing it gently in small circles."
+ },
+ {
+  "order": 100,
+  "key": "pushup_body_straight",
+  "text": "Chengetai muviri wenyu wakatwasuka semutsetse.",
+  "english": "Keep your body in a straight line."
+ },
+ {
+  "order": 101,
+  "key": "pushup_bottom",
+  "text": "Zvakanaka. Zvino sundirai.",
+  "english": "Good. Now push back."
+ },
+ {
+  "order": 102,
+  "key": "pushup_down",
+  "text": "Kotamisai magokora zvishoma nezvishoma.",
+  "english": "Bend your elbows slowly."
+ },
+ {
+  "order": 103,
+  "key": "pushup_knee_intro",
+  "text": "Pfugamai rutivi rwenyu rwakatarisa kamera, maoko ari pasi pemapfudzi. Chengetai muviri wakatwasuka kubva pamapfudzi kusvika pamabvi, dzikisai chipfuva, mozosundira kumusoro.",
+  "english": "Kneel side-on to the camera, hands under your shoulders. Keep your body straight from shoulders to knees, lower your chest, then push up."
+ },
+ {
+  "order": 104,
+  "key": "pushup_lower_more",
+  "text": "Kotamisai magokora zvishoma zvakare.",
+  "english": "Bend your elbows a little more."
+ },
+ {
+  "order": 105,
+  "key": "pushup_push",
+  "text": "Sundirai kusvikira maoko atwasuka.",
+  "english": "Push until your arms are straight."
+ },
+ {
+  "order": 106,
+  "key": "pushup_wall_intro",
+  "text": "Mirai rutivi rwenyu rwakatarisa kamera, maoko ari pamadziro. Kotamisai magokora muswededze chipfuva kumadziro, mozosundira kudzoka.",
+  "english": "Stand side-on to the camera with your hands on the wall. Bend your elbows to bring your chest towards the wall, then push back."
+ },
+ {
+  "order": 107,
+  "key": "quad_set_intro",
+  "text": "Tsikirirai shure kweibvi pasi, musimbise chidya. Mirai makadaro, mozozorora.",
+  "english": "Press the back of your knee down and tighten your thigh. Hold, then relax."
+ },
+ {
+  "order": 108,
+  "key": "raise_both_evenly",
+  "text": "Simudzai maoko ose zvakaenzana.",
+  "english": "Raise both arms evenly."
+ },
+ {
+  "order": 109,
+  "key": "reach_back",
+  "text": "Dzosai ruoko zvishoma nezvishoma.",
+  "english": "Bring your hand back slowly."
+ },
+ {
+  "order": 110,
+  "key": "reach_further",
+  "text": "Edzai kutambanudza ruoko zvishoma zvakare mukati medenderedzwa.",
+  "english": "Try to reach a little further into the circle."
+ },
+ {
+  "order": 111,
+  "key": "reach_intro",
+  "text": "Tambanudzai ruoko muende munzira yedenderedzwa, mumire kwechinguva, mozodzosera zvishoma nezvishoma.",
+  "english": "Reach your hand into the circle, hold for a moment, then bring it back slowly."
+ },
+ {
+  "order": 112,
+  "key": "reach_keep_back",
+  "text": "Chengetai musana wakatwasuka mutambanudze ruoko.",
+  "english": "Keep your back upright and reach with your arm."
+ },
+ {
+  "order": 113,
+  "key": "reach_out",
+  "text": "Tambanudzai ruoko kudenderedzwa.",
+  "english": "Reach towards the circle."
+ },
+ {
+  "order": 114,
+  "key": "reach_practice",
+  "text": "Kutanga, tambanudzai ruoko kumberi kusvika pamunogona zvakanaka, mozodzosera ruoko pachiuno.",
+  "english": "First, reach forward as far as is comfortable, then bring your hand back to your lap."
+ },
+ {
+  "order": 115,
+  "key": "resumed",
+  "text": "Zvakanaka, ngatienderere mberi.",
+  "english": "Good, let's continue."
+ },
+ {
+  "order": 116,
+  "key": "scap_intro",
+  "text": "Zvigunwe kumusoro. Simudzai maoko ose kumusoro uye zvishoma kumberi kusvika pamapfudzi, mapfudzi akadzikama pasi.",
+  "english": "Thumbs up. Raise both arms up and slightly forward to shoulder height, keeping your shoulders down."
+ },
+ {
+  "order": 117,
+  "key": "scap_raising",
+  "text": "Simudzai maoko zvishoma nezvishoma, zvishoma kumberi.",
+  "english": "Raise your arms slowly, slightly forward."
+ },
+ {
+  "order": 118,
+  "key": "screen_jump_intro",
+  "text": "Svetukai kumusoro katatu. Dzikai pasi zvinyoronyoro, mabvi akakotama.",
+  "english": "Jump straight up three times. Land softly with bent knees."
+ },
+ {
+  "order": 119,
+  "key": "screen_squat_intro",
+  "text": "Paradzanisai tsoka kusvika pahupamhi hwemapfudzi. Kotamisai mabvi kashanu, zvakadzika sezvamunogona.",
+  "english": "Feet shoulder-width apart. Do five squats, as deep as is comfortable."
+ },
+ {
+  "order": 120,
+  "key": "sd_intro",
+  "text": "Mirai pachikwiriso netsoka imwe. Kotamisai ibvi iro zvishoma nezvishoma muderedze chitsitsinho chimwe kunhivi, mozosundira kumusoro.",
+  "english": "Stand on the step on one leg. Bend that knee slowly to lower the other heel towards the floor, then push back up."
+ },
+ {
+  "order": 121,
+  "key": "sd_lower",
+  "text": "Dzikai zvishoma nezvishoma. Verengai kusvika pazviri zviviri.",
+  "english": "Lower slowly. Count to two."
+ },
+ {
+  "order": 122,
+  "key": "sd_lower_more",
+  "text": "Dzikai zvishoma zvakare.",
+  "english": "Lower a little further."
+ },
+ {
+  "order": 123,
+  "key": "sd_slower",
+  "text": "Zvishoma nezvishoma pakudzika.",
+  "english": "Slower on the way down."
+ },
+ {
+  "order": 124,
+  "key": "sd_touch",
+  "text": "Gunzai pasi nechitsitsinho zvishoma.",
+  "english": "Touch the floor lightly with your heel."
+ },
+ {
+  "order": 125,
+  "key": "sd_up",
+  "text": "Sundirai kumusoro nesoka rakamira.",
+  "english": "Push back up through your standing leg."
+ },
+ {
+  "order": 126,
+  "key": "shoulder_external_rotation_intro",
+  "text": "Isai gokora parutivi rwenyu, rakakotama sekona. Tenderedzai ruoko kunze, mozoridzosa.",
+  "english": "Elbow at your side, bent to ninety degrees. Rotate your forearm outward, then back."
+ },
+ {
+  "order": 127,
+  "key": "shoulder_internal_rotation_intro",
+  "text": "Isai gokora parutivi rwenyu, rakakotama sekona. Tenderedzai ruoko kudumbu, mozoridzosa.",
+  "english": "Elbow at your side, bent to ninety degrees. Rotate your forearm inward, then back."
+ },
+ {
+  "order": 128,
+  "key": "ske_intro",
+  "text": "Garai makatwasuka. Tambanudzai ibvi riri pedyo nekamera, mumbomira zvishoma, mozodzikisa zvishoma nezvishoma.",
+  "english": "Sit tall. Straighten the knee nearer the camera, hold for a moment, then lower slowly."
+ },
+ {
+  "order": 129,
+  "key": "ske_straighten",
+  "text": "Tambanudzai ibvi zvishoma nezvishoma.",
+  "english": "Straighten your knee slowly."
+ },
+ {
+  "order": 130,
+  "key": "ske_straighten_more",
+  "text": "Edzai kutambanudza ibvi zvishoma zvakare.",
+  "english": "Try to straighten your knee a little more."
+ },
+ {
+  "order": 131,
+  "key": "slb_done",
+  "text": "Maita zvakanaka.",
+  "english": "Well held."
+ },
+ {
+  "order": 132,
+  "key": "slb_holding",
+  "text": "Mirai makadzikama.",
+  "english": "Hold your balance."
+ },
+ {
+  "order": 133,
+  "key": "slb_intro",
+  "text": "Mirai pedyo nemadziro kana chigaro. Simudzai tsoka imwe, mumire makadzikama.",
+  "english": "Stand near a wall or chair. Lift one foot and hold your balance."
+ },
+ {
+  "order": 134,
+  "key": "slb_lift",
+  "text": "Simudzai tsoka imwe kubva pasi.",
+  "english": "Lift one foot off the floor."
+ },
+ {
+  "order": 135,
+  "key": "slb_switch",
+  "text": "Isai tsoka pasi. Zvino chinjai gumbo.",
+  "english": "Put your foot down. Now switch legs."
+ },
+ {
+  "order": 136,
+  "key": "squat_bend",
+  "text": "Kotamisai mabvi zvishoma nezvishoma.",
+  "english": "Bend your knees slowly."
+ },
+ {
+  "order": 137,
+  "key": "squat_down",
+  "text": "Kotamisai mabvi.",
+  "english": "Squat down."
+ },
+ {
+  "order": 138,
+  "key": "squat_intro",
+  "text": "Paradzanisai tsoka dzenyu kusvika pahupamhi hwechiuno. Kotamisai mabvi zvishoma, mozosimuka zvakare.",
+  "english": "Feet hip-width apart. Bend your knees slightly, then stand back up."
+ },
+ {
+  "order": 139,
+  "key": "squat_lower",
+  "text": "Kotamisai zvishoma zvakare kana zvisingakurwadzei.",
+  "english": "Bend a little further if it is comfortable."
+ },
+ {
+  "order": 140,
+  "key": "squat_stand",
+  "text": "Zvino simukai.",
+  "english": "Now stand back up."
+ },
+ {
+  "order": 141,
+  "key": "squat_up",
+  "text": "Simukai zvakare.",
+  "english": "Stand back up."
+ },
+ {
+  "order": 142,
+  "key": "step_back_into_view",
+  "text": "Dzokerai pamunoonekwa nekamera.",
+  "english": "Step back into view."
+ },
+ {
+  "order": 143,
+  "key": "step_up_intro",
+  "text": "Kwirai padanho negumbo riri kupora, mozodzika zvishoma nezvishoma.",
+  "english": "Step up with your recovering leg, then step down slowly."
+ },
+ {
+  "order": 144,
+  "key": "straight_leg_raise_intro",
+  "text": "Simbisai chidya, musimudze gumbo rakatwasuka, mozoridzikisa zvishoma nezvishoma.",
+  "english": "Tighten your thigh and lift your straight leg, then lower slowly."
+ },
+ {
+  "order": 145,
+  "key": "sts_intro",
+  "text": "Garai pachigaro makatwasuka. Simukai zvakakwana, mozogara pasi zvishoma nezvishoma.",
+  "english": "Sit tall on the chair. Stand up fully, then sit back down slowly."
+ },
+ {
+  "order": 146,
+  "key": "sts_sit",
+  "text": "Garai pasi zvishoma nezvishoma.",
+  "english": "Sit down slowly."
+ },
+ {
+  "order": 147,
+  "key": "sts_stand",
+  "text": "Simukai.",
+  "english": "Stand up."
+ },
+ {
+  "order": 148,
+  "key": "sts_stand_tall",
+  "text": "Edzai kusimuka zvakakwana.",
+  "english": "Try to stand all the way up."
+ },
+ {
+  "order": 149,
+  "key": "sts_top",
+  "text": "Mirai makatwasuka.",
+  "english": "Stand tall."
+ },
+ {
+  "order": 150,
+  "key": "test_complete",
+  "text": "Bvunzo yapera.",
+  "english": "Test complete."
+ },
+ {
+  "order": 151,
+  "key": "weight_even",
+  "text": "Govai huremu hwenyu zvakaenzana patsoka mbiri.",
+  "english": "Keep your weight even on both feet."
+ },
+ {
+  "order": 152,
+  "key": "ws_back",
+  "text": "Chengetai musana wakatsiga pamadziro.",
+  "english": "Keep your back flat against the wall."
+ },
+ {
+  "order": 153,
+  "key": "ws_done",
+  "text": "Maita zvakanaka.",
+  "english": "Well done."
+ },
+ {
+  "order": 154,
+  "key": "ws_higher",
+  "text": "Tsvedzerai kumusoro zvishoma.",
+  "english": "Slide up a little."
+ },
+ {
+  "order": 155,
+  "key": "ws_holding",
+  "text": "Mirai. Tsvagai mweya zvakanaka.",
+  "english": "Hold. Keep breathing."
+ },
+ {
+  "order": 156,
+  "key": "ws_intro",
+  "text": "Musana wakatsiga pamadziro. Tsvedzerai pasi kusvikira mabvi akakotama pakona yakarurama, mozomira.",
+  "english": "Back flat against the wall. Slide down until your knees are bent to about a right angle, then hold."
+ },
+ {
+  "order": 157,
+  "key": "ws_lower",
+  "text": "Tsvedzerai pasi zvishoma zvakare.",
+  "english": "Slide down a little lower."
+ },
+ {
+  "order": 158,
+  "key": "ws_slide_up",
+  "text": "Dzokerai pamamiriro iwayo, mozomira.",
+  "english": "Slide back down to the position, then hold."
+ }
+]

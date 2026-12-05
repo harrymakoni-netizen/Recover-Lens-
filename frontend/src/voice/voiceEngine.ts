@@ -1,3 +1,5 @@
+import { clipUrl } from './clips';
+
 // Web Speech wrapper with priorities and cooldowns (SPEC §6.1).
 //
 // Priority 1 interrupts everything (rep announcements, set/session complete, safety) and is never
@@ -22,8 +24,19 @@ export interface SpeechLike {
   getVoices?(): Array<{ lang: string; name: string }>;
 }
 
+export interface AudioLike {
+  play(): Promise<void> | void;
+  pause(): void;
+  onended: (() => void) | null;
+  onerror: (() => void) | null;
+}
+
 export interface VoiceEngineOptions {
   synth?: SpeechLike | null;
+  /** Makes a player for a recorded clip (default: an HTML Audio element). */
+  createAudio?: ((url: string) => AudioLike) | null;
+  /** Finds the recorded clip for a cue in a language (default: the clips.json list). */
+  clips?: (lang: string, key: string) => string | null;
   createUtterance?: (text: string) => UtteranceLike;
   now?: () => number;
   storage?: Pick<Storage, 'getItem' | 'setItem'> | null;
@@ -48,6 +61,10 @@ export class VoiceEngine {
 
   private readonly synth: SpeechLike | null;
   private readonly createUtterance: ((text: string) => UtteranceLike) | null;
+  private readonly createAudio: ((url: string) => AudioLike) | null;
+  private readonly clips: (lang: string, key: string) => string | null;
+  private audio: AudioLike | null = null;
+  private audioPlaying = false;
   private readonly now: () => number;
   private readonly storage: Pick<Storage, 'getItem' | 'setItem'> | null;
   private lastLowPriorityAt = -Infinity;
@@ -62,6 +79,8 @@ export class VoiceEngine {
       (hasWindow && 'SpeechSynthesisUtterance' in window
         ? (text: string) => new SpeechSynthesisUtterance(text) as unknown as UtteranceLike
         : null);
+    this.createAudio = opts.createAudio !== undefined ? opts.createAudio : hasWindow && typeof Audio !== 'undefined' ? (url: string) => new Audio(url) as unknown as AudioLike : null;
+    this.clips = opts.clips ?? clipUrl;
     this.now = opts.now ?? (() => (typeof performance !== 'undefined' ? performance.now() : Date.now()));
     this.storage = opts.storage !== undefined ? opts.storage : hasWindow ? safeStorage() : null;
     this.muted = this.storage?.getItem(MUTE_KEY) === '1';
@@ -87,7 +106,7 @@ export class VoiceEngine {
   setMuted(muted: boolean): void {
     this.muted = muted;
     this.storage?.setItem(MUTE_KEY, muted ? '1' : '0');
-    if (muted) this.synth?.cancel();
+    if (muted) this.cancel();
   }
 
   onText(listener: (text: string) => void): () => void {
@@ -105,7 +124,7 @@ export class VoiceEngine {
     const now = this.now();
 
     if (priority > 1) {
-      if (this.synth && (this.synth.speaking || this.synth.pending)) return false;
+      if ((this.synth && (this.synth.speaking || this.synth.pending)) || this.audioPlaying) return false;
       if (now - this.lastLowPriorityAt < COOLDOWN_MS) return false;
       const last = this.lastByKey.get(key);
       if (last !== undefined && now - last < REPEAT_MS) return false;
@@ -114,9 +133,28 @@ export class VoiceEngine {
     this.lastByKey.set(key, now);
     this.setText(display);
 
-    if (this.muted || !this.synth || !this.createUtterance) return true;
+    if (this.muted) return true;
     try {
-      if (priority === 1) this.synth.cancel();
+      // A recorded clip, when one exists for this cue in this language.
+      const url = this.createAudio && this.lang !== 'en' ? this.clips(this.lang, key) : null;
+      if (url && this.createAudio) {
+        if (priority === 1) this.cancel();
+        const a = this.createAudio(url);
+        this.audio = a;
+        this.audioPlaying = true;
+        const done = () => {
+          if (this.audio === a) this.audioPlaying = false;
+        };
+        a.onended = done;
+        a.onerror = done;
+        void Promise.resolve(a.play()).catch(done);
+        return true;
+      }
+      if (!this.synth || !this.createUtterance) return true;
+      // Never read chiShona or isiNdebele with an English voice: it would be mispronounced. The words
+      // stay on screen, and a device that has a voice for the language speaks them.
+      if (this.lang !== 'en' && !this.hasNativeVoice()) return true;
+      if (priority === 1) this.cancel();
       const u = this.createUtterance(text);
       u.lang = this.voiceLang();
       u.rate = 1;
@@ -138,6 +176,21 @@ export class VoiceEngine {
 
   cancel(): void {
     this.synth?.cancel();
+    if (this.audio) {
+      try {
+        this.audio.pause();
+      } catch {
+        // ignore
+      }
+      this.audio = null;
+    }
+    this.audioPlaying = false;
+  }
+
+  /** True when the device has a voice for the selected language (chiShona, or isiNdebele and its close relatives). */
+  hasNativeVoice(): boolean {
+    const voices = this.synth?.getVoices?.() ?? [];
+    return (LANG_CODES[this.lang] ?? []).some((code) => voices.some((v) => v.lang.toLowerCase().startsWith(code.toLowerCase())));
   }
 
   private voiceLang(): string {

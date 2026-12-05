@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { phrase } from '../phrases';
-import { COOLDOWN_MS, REPEAT_MS, type SpeechLike, type UtteranceLike, VoiceEngine } from '../voiceEngine';
+import { COOLDOWN_MS, REPEAT_MS, type AudioLike, type SpeechLike, type UtteranceLike, VoiceEngine } from '../voiceEngine';
+import { clipUrl } from '../clips';
 
 class MockSynth implements SpeechLike {
   speaking = false;
@@ -130,5 +131,109 @@ describe('phrases (SPEC §6.2)', () => {
   it('falls back to English for a missing key', () => {
     expect(phrase('no_such_cue', { lang: 'sn' })).toBe('');
     expect(phrase('none', { lang: 'nd' })).toBe('');
+  });
+});
+
+
+describe('chiShona and isiNdebele voice (SPEC §6.3)', () => {
+  class FakeAudio implements AudioLike {
+    onended: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    played = false;
+    paused = false;
+    constructor(public url: string) {}
+    play() {
+      this.played = true;
+    }
+    pause() {
+      this.paused = true;
+    }
+  }
+
+  function setupLang(lang: 'sn' | 'nd', opts: { voices?: string[]; clips?: Record<string, string> } = {}) {
+    const synth = new MockSynth() as MockSynth & { getVoices(): Array<{ lang: string; name: string }> };
+    synth.getVoices = () => (opts.voices ?? []).map((l) => ({ lang: l, name: l }));
+    const players: FakeAudio[] = [];
+    let t = 0;
+    const engine = new VoiceEngine({
+      synth,
+      createUtterance: (text) => ({ text, lang: '', rate: 1, pitch: 1, voice: null }),
+      createAudio: (url) => {
+        const a = new FakeAudio(url);
+        players.push(a);
+        return a;
+      },
+      clips: (_l, key) => opts.clips?.[key] ?? null,
+      now: () => t,
+      storage: null,
+    });
+    engine.lang = lang;
+    return { synth, engine, players, advance: (ms: number) => (t += ms) };
+  }
+
+  it('never reads chiShona with an English voice: the words stay on screen and nothing is spoken', () => {
+    const { synth, engine } = setupLang('sn', { voices: ['en-GB'] });
+    const seen: string[] = [];
+    engine.onText((x) => seen.push(x));
+    expect(engine.speak('Mirai pakati.', 1, 'cal_move_center', 'Mirai pakati')).toBe(true);
+    expect(synth.spoken).toEqual([]);
+    expect(seen).toEqual(['Mirai pakati']);
+  });
+
+  it('speaks with the device voice when it has one for the language', () => {
+    const { synth, engine } = setupLang('sn', { voices: ['sn-ZW'] });
+    engine.speak('Mirai pakati.', 1, 'cal_move_center');
+    expect(synth.spoken).toEqual(['Mirai pakati.']);
+  });
+
+  it('isiNdebele may use a close relative (Zulu) when that is the voice the device has', () => {
+    const { synth, engine } = setupLang('nd', { voices: ['zu-ZA'] });
+    engine.speak('Sala maphakathi.', 1, 'cal_move_center');
+    expect(synth.spoken).toEqual(['Sala maphakathi.']);
+  });
+
+  it('plays a recorded clip when one exists, and the device voice is not used', () => {
+    const { synth, engine, players } = setupLang('sn', { voices: [], clips: { cal_ready: '/voice/sn/cal_ready.mp3' } });
+    engine.speak('Zvakanaka, magadzirira.', 1, 'cal_ready');
+    expect(players.map((p) => [p.url, p.played])).toEqual([['/voice/sn/cal_ready.mp3', true]]);
+    expect(synth.spoken).toEqual([]);
+  });
+
+  it('a clip that is playing holds back lower-priority cues, and a priority-1 cue interrupts it', () => {
+    const { engine, players, advance } = setupLang('sn', { clips: { cal_ready: '/a.mp3', rep: '/b.mp3', tip: '/c.mp3' } });
+    engine.speak('a', 1, 'cal_ready');
+    advance(COOLDOWN_MS + 100);
+    expect(engine.speak('c', 2, 'tip')).toBe(false);
+    engine.speak('b', 1, 'rep');
+    expect(players[0].paused).toBe(true);
+    expect(players).toHaveLength(2);
+    players[1].onended?.();
+    advance(COOLDOWN_MS + 100);
+    expect(engine.speak('c', 2, 'tip')).toBe(true);
+  });
+
+  it('muting stops a clip, and a muted engine plays nothing', () => {
+    const { engine, players } = setupLang('nd', { clips: { cal_ready: '/a.mp3' } });
+    engine.speak('a', 1, 'cal_ready');
+    engine.setMuted(true);
+    expect(players[0].paused).toBe(true);
+    engine.speak('a', 1, 'cal_ready');
+    expect(players).toHaveLength(1);
+  });
+
+  it('English is unchanged: no clips, and the device voice speaks as before', () => {
+    const { synth, engine, players } = setupLang('sn', { voices: [], clips: { cal_ready: '/a.mp3' } });
+    engine.lang = 'en';
+    engine.speak('Ready.', 1, 'cal_ready');
+    expect(players).toHaveLength(0);
+    expect(synth.spoken).toEqual(['Ready.']);
+  });
+
+  it('clipUrl finds a clip only for chiShona and isiNdebele cues that are listed', () => {
+    const list = { sn: ['cal_ready'], nd: [] };
+    expect(clipUrl('sn', 'cal_ready', list)).toBe('/voice/sn/cal_ready.mp3');
+    expect(clipUrl('sn', 'other', list)).toBeNull();
+    expect(clipUrl('nd', 'cal_ready', list)).toBeNull();
+    expect(clipUrl('en', 'cal_ready', list)).toBeNull();
   });
 });

@@ -866,3 +866,9 @@ Branch `caimex-enovate`. The coach runs on CAIMEx (Econet AI's model gateway). P
 - The `/ai-lab` page shows the file read-only, including a "What this run shows" list that states where the second opinion changed no decision, and one real prompt with its structured response. If the file does not exist the page says nothing about a live run.
 - Run of 4 December 2026 (deployed app, `deepseek-v4-flash` reading, `qwen-qwen3.5-122b-a10b-gptq-int4` second opinion and planning): the app stopped on 14 of 14 expected red flags; the plain-code rules alone caught 10; the second model added a missed flag in 2 cases (both already caught by the rules) and raised 3 false alarms on chiShona check-ins; 18 of 18 plans were accepted. The check-ins and labels were written by the team, not clinicians.
 
+### 6.3 Voice in chiShona and isiNdebele (`voice/voiceEngine.ts`, `voice/clips.ts`, `docs/voice/`)
+
+- A cue is played from a recorded clip (`public/voice/<lang>/<cue key>.mp3`, listed in `voice/clips.json`) when one exists; otherwise the device voice for the language speaks it (isiNdebele may use a Zulu voice); otherwise the words stay on screen and nothing is spoken. chiShona and isiNdebele are never read with an English voice.
+- `clips.json` starts empty: until native-speaker clips exist, a device without a chiShona voice shows the cue text only. The recording sheets, the optional MMS (CC-BY-NC, synthetic) script and the steps are in `docs/voice/README.md`.
+- Tests: `voice/__tests__/voiceEngine.test.ts` (clip playback and interruption, native voice, no English voice for chiShona, muting, English unchanged).
+
