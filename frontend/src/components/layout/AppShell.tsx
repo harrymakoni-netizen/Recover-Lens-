@@ -21,7 +21,7 @@ const NAV = [
 ];
 
 const headerSelect =
-  'min-h-10 max-w-[9.5rem] truncate rounded-lg border border-line-strong bg-white px-2 text-sm text-navy sm:max-w-[13rem]';
+  'min-h-10 max-w-[min(9.5rem,42vw)] truncate rounded-lg border border-line-strong bg-white px-2 text-sm text-navy [@media(pointer:coarse)]:min-h-11 sm:max-w-[min(13rem,42vw)]';
 
 /** Viewing as + language, always in the top bar so they are visible without scrolling. */
 function HeaderControls() {
@@ -94,7 +94,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
       <aside className="bg-sidebar sticky top-0 hidden h-screen h-dvh w-64 shrink-0 flex-col overflow-y-auto overscroll-contain text-white md:flex print:hidden">
         <div className="px-5 pb-5 pt-6">
           <Logo onDark size={40} />
-          <p className="mt-2.5 text-[0.625rem] font-medium uppercase tracking-[0.14em] text-white/70">{t('brand.tagline')}</p>
+          <p className="mt-2.5 text-xs font-medium uppercase tracking-[0.14em] text-white/70">{t('brand.tagline')}</p>
         </div>
         <nav className="flex-1 space-y-1 px-3 py-2" aria-label={t('nav.main')}>
           {NAV.map(({ to, icon: Icon, label, end }) => (
@@ -132,8 +132,8 @@ export function AppShell({ children }: { children?: ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Header: logo on phones, connection, viewing as and language on every screen */}
-        <header className="sticky top-0 z-30 flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line bg-white/90 px-4 py-2 backdrop-blur md:px-8 print:hidden">
-          <div className="flex items-center gap-3 md:ml-auto">
+        <header className="z-30 flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line bg-white/90 px-4 py-2 backdrop-blur md:px-8 lg:sticky lg:top-0 print:hidden">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 md:ml-auto">
             <span className="md:hidden">
               <Logo size={26} compact />
             </span>
@@ -182,7 +182,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
                 <span className={cn('flex h-7 w-12 items-center justify-center rounded-full transition-colors', isActive && 'bg-teal-soft')}>
                   <Icon size={21} aria-hidden />
                 </span>
-                <span className="max-w-full truncate px-1">{t(short)}</span>
+                <span className="-mx-1 max-w-[calc(100%+0.5rem)] truncate px-0">{t(short)}</span>
               </>
             )}
           </NavLink>

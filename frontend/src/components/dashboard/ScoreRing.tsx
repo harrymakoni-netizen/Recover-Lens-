@@ -27,7 +27,7 @@ export function ScoreRing({ value, label, size = 128 }: { value: number | null; 
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center" aria-hidden>
         <span className="text-3xl font-bold tabular-nums leading-none">{value === null ? '—' : Math.round(v)}</span>
-        <span className="mt-1 text-[0.6875rem] uppercase tracking-wider text-white/75">/ 100</span>
+        <span className="mt-1 text-xs uppercase tracking-wider text-white/75">/ 100</span>
       </div>
     </div>
   );

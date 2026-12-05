@@ -119,7 +119,9 @@ export function ComebackCard({
         {message?.model && <p className="mt-1 text-xs text-navy-soft">{t('comeback.ai_note', { model: message.model })}</p>}
 
         <div className="mt-4 rounded-xl bg-navy/5 p-3">
-          <p className="text-sm text-navy-soft">{t('comeback.kept', { active: c.activeDays28, total: c.totalActiveDays })}</p>
+          {!text.includes(t('comeback.kept', { active: c.activeDays28, total: c.totalActiveDays })) && (
+            <p className="text-sm text-navy-soft">{t('comeback.kept', { active: c.activeDays28, total: c.totalActiveDays })}</p>
+          )}
           <div className="mt-2 flex h-10 items-end gap-1.5" role="img" aria-label={t('comeback.weeks_label', { weeks: c.weeks.join(', ') })}>
             {c.weeks.map((n, i) => (
               <div key={i} className="flex-1 rounded-t bg-teal/70" style={{ height: `${Math.max(8, (n / max) * 100)}%`, opacity: n ? 1 : 0.25 }} />

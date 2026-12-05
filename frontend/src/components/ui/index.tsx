@@ -25,7 +25,7 @@ export function Button({
       type="button"
       className={cn(
         'inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-[background,box-shadow,transform] active:scale-[0.98] disabled:cursor-not-allowed disabled:active:scale-100',
-        size === 'sm' && 'min-h-9 px-3 text-sm',
+        size === 'sm' && 'min-h-9 px-3 text-sm [@media(pointer:coarse)]:min-h-11',
         size === 'md' && 'min-h-11 px-4',
         size === 'lg' && 'min-h-14 px-6 text-lg',
         VARIANTS[variant],

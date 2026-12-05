@@ -405,7 +405,7 @@ export default function Home() {
                   <FatigueBadge level={s.fatigue_level} />
                   <div className="min-w-14 rounded-xl bg-teal-soft px-3 py-1.5 text-center">
                     <div className="font-semibold tabular-nums text-teal-dark">{round(s.movement_score)}</div>
-                    <div className="text-[0.6875rem] text-navy-soft">{t('common.score')}</div>
+                    <div className="text-xs text-navy-soft">{t('common.score')}</div>
                   </div>
                 </div>
               </li>
