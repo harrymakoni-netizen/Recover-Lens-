@@ -41,6 +41,13 @@
       "dest": "/frontend/$1/$2"
     },
     {
+      "src": "/voice/(sn|nd)/([A-Za-z0-9._-]+\\.mp3)",
+      "headers": {
+        "Cache-Control": "public, max-age=604800"
+      },
+      "dest": "/frontend/voice/$1/$2"
+    },
+    {
       "src": "/(favicon\\.png|manifest\\.webmanifest|robots\\.txt)",
       "dest": "/frontend/$1"
     },
