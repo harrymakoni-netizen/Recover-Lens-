@@ -1,7 +1,7 @@
 // Maps SessionEngine events to spoken cues (SPEC §6). Pure, so it can be tested.
 import type { ExerciseConfig } from '../exercises/types';
 import type { EngineEvent } from '../pose/sessionEngine';
-import { type CueMode, type Lang, hasPhrase, phrase, pillText } from './phrases';
+import { type CueMode, type Lang, hasPhrase, phrase, pillText, resolvedPhraseKey } from './phrases';
 import type { Priority } from './voiceEngine';
 
 export interface Cue {
@@ -42,7 +42,8 @@ export function cuesForEvents(events: EngineEvent[], ctx: CueContext): Cue[] {
     const v = { ...vars, ...extra };
     const text = phrase(key, { lang, mode, vars: v });
     if (!text) return null;
-    return { text, pill: pillText(key, { lang, mode, vars: v }), priority, key };
+    // The cue's id follows the wording shown, so a recorded clip (named by this id) matches the on-screen text.
+    return { text, pill: pillText(key, { lang, mode, vars: v }), priority, key: resolvedPhraseKey(key, lang, mode) };
   };
 
   const out: Cue[] = [];

@@ -81,3 +81,22 @@ describe('single-arm abduction', () => {
     expect(cuesForEvents([{ type: 'fault', id: 'elbow_bend' }], c)[0].text).toBe('Keep your elbow straight.');
   });
 });
+
+describe('cue ids follow the wording shown (SPEC §6.3)', () => {
+  const calibration = [{ type: 'calibration', issue: 'move_closer' }] as never;
+
+  it('uses the caregiver id when the caregiver wording exists in the language', () => {
+    const [self] = cuesForEvents(calibration, ctx('shoulder_abduction', { lang: 'sn', mode: 'self' }));
+    const [carer] = cuesForEvents(calibration, ctx('shoulder_abduction', { lang: 'sn', mode: 'caregiver' }));
+    expect(self.key).toBe('cal_move_closer');
+    expect(carer.key).toBe('cg.cal_move_closer');
+    expect(carer.text).not.toBe(self.text);
+  });
+
+  it('a self-mode cue keeps the plain id in every language', () => {
+    for (const lang of ['en', 'sn', 'nd'] as const) {
+      const [c] = cuesForEvents(calibration, ctx('shoulder_abduction', { lang, mode: 'self' }));
+      expect(c.key).toBe('cal_move_closer');
+    }
+  });
+});

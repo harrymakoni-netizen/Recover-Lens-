@@ -771,6 +771,16 @@ export function phrase(key: string, opts: { lang?: Lang; mode?: CueMode; vars?: 
   return '';
 }
 
+/**
+ * The phrase key whose text `phrase()` shows in the UI language: the caregiver variant (`cg.<key>`) when that exists in
+ * the language and the mode is caregiver, else `<key>`. Recorded clips are named by this key, so a clip always matches
+ * the words on screen. Falls back to `<key>` when the language has neither (the text is then English).
+ */
+export function resolvedPhraseKey(key: string, lang: Lang, mode: CueMode = 'self'): string {
+  if (mode === 'caregiver' && PHRASES[lang][`cg.${key}`] !== undefined) return `cg.${key}`;
+  return key;
+}
+
 /** True if a phrase key exists (in English, for either mode). */
 export function hasPhrase(key: string): boolean {
   return PHRASES.en[key] !== undefined || PHRASES.en[`cg.${key}`] !== undefined;
