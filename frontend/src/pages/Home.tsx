@@ -216,7 +216,7 @@ export default function Home() {
           aria-hidden
           className="pointer-events-none absolute -right-16 -top-16 hidden w-80 opacity-[0.07] sm:block"
         />
-        <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+        <div className="relative grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
           <div className="min-w-0">
             <p className="text-sm font-medium uppercase tracking-[0.14em] text-mint">
               {t('home.today', { date: formatDate(new Date().toISOString(), lang) })}
