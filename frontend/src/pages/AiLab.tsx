@@ -5,7 +5,7 @@ import { useApi } from '../hooks/useApi';
 import { Card, CardTitle } from '../components/ui';
 import { aiLabResult, type LabMiss, type LabModel } from '../lib/aiLab';
 import { costText } from '../lib/aiMeta';
-import { liveRun, type LiveCase, type LiveRun } from '../lib/aiLabLive';
+import { liveRun, liveRunV1, type LiveCase, type LiveRun } from '../lib/aiLabLive';
 import { useApp } from '../lib/appContext';
 
 interface Status {
@@ -204,6 +204,45 @@ function LiveRunCard({ r }: { r: LiveRun }) {
   );
 }
 
+/** The same 38 check-ins with two versions of the second-opinion prompt, side by side. */
+function PromptComparison({ before, after }: { before: LiveRun; after: LiveRun }) {
+  const { t } = useApp();
+  const rows: Array<[string, string, string]> = [
+    [t('lab.cmp_fa'), `${before.falseAlarmsOnCleanCases.secondModel.length} / ${before.falseAlarmsOnCleanCases.cases}`, `${after.falseAlarmsOnCleanCases.secondModel.length} / ${after.falseAlarmsOnCleanCases.cases}`],
+    [t('lab.cmp_stopped_wrong'), `${before.falseAlarmsOnCleanCases.appStopped.length} / ${before.falseAlarmsOnCleanCases.cases}`, `${after.falseAlarmsOnCleanCases.appStopped.length} / ${after.falseAlarmsOnCleanCases.cases}`],
+    [t('lab.cmp_found'), `${before.expectedRedFlags.secondModelCaught} / ${before.withExpectedRedFlags}`, `${after.expectedRedFlags.secondModelCaught} / ${after.withExpectedRedFlags}`],
+    [t('lab.cmp_added'), `${before.expectedRedFlags.secondAddedWhatFirstMissed} / ${before.withExpectedRedFlags}`, `${after.expectedRedFlags.secondAddedWhatFirstMissed} / ${after.withExpectedRedFlags}`],
+    [t('lab.cmp_stopped_right'), `${before.expectedRedFlags.appStopped} / ${before.withExpectedRedFlags}`, `${after.expectedRedFlags.appStopped} / ${after.withExpectedRedFlags}`],
+  ];
+  return (
+    <Card>
+      <CardTitle icon={<FlaskConical size={18} />}>{t('lab.cmp_title')}</CardTitle>
+      <p className="text-sm text-navy-soft">{t('lab.cmp_intro')}</p>
+      <div className="mt-3 overflow-x-auto" role="region" tabIndex={0} aria-label={t('lab.cmp_title')}>
+        <table className="w-full min-w-[420px] text-sm">
+          <thead>
+            <tr className="border-b-2 border-navy text-left text-xs text-navy-soft">
+              <th className="py-2 pr-3 font-medium">{t('lab.cmp_measure')}</th>
+              <th className="py-2 pr-3 font-medium">{t('lab.cmp_v1', { v: before.prompts.redflag_second_opinion ?? 'v1' })}</th>
+              <th className="py-2 font-medium">{t('lab.cmp_v2', { v: after.prompts.redflag_second_opinion ?? 'v2' })}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([label, a, b]) => (
+              <tr key={label} className="border-b border-line">
+                <td className="py-2 pr-3">{label}</td>
+                <td className="py-2 pr-3 tabular-nums">{a}</td>
+                <td className="py-2 font-semibold tabular-nums">{b}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {after.comparisonNote && <p className="mt-3 text-sm">{after.comparisonNote}</p>}
+    </Card>
+  );
+}
+
 export default function AiLab() {
   const { t, lang } = useApp();
   const status = useApi<Status>('/coach/status');
@@ -231,6 +270,7 @@ export default function AiLab() {
       )}
 
       {liveRun && <LiveRunCard r={liveRun} />}
+      {liveRun && liveRunV1 && liveRun.prompts.redflag_second_opinion !== liveRunV1.prompts.redflag_second_opinion && <PromptComparison before={liveRunV1} after={liveRun} />}
 
       {!res ? (
         liveRun ? null : (

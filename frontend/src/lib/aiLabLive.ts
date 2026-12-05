@@ -37,6 +37,8 @@ export interface LiveRun {
   costUsd: { total: number; perCheckin: number | null };
   /** Plain statements of what the run shows, written from the counts (including where the second opinion added nothing). */
   findings?: string[];
+  /** A plain sentence about how this run compares with the earlier prompt version, written from the counts. */
+  comparisonNote?: string;
   example?: { promptId: string; version: string; system: string; user: string; response: unknown };
 }
 
@@ -70,6 +72,7 @@ export function parseLiveRun(raw: unknown): LiveRun | null {
     latencyMs: l as unknown as LiveRun['latencyMs'],
     costUsd: c as unknown as LiveRun['costUsd'],
     findings: Array.isArray(raw.findings) ? raw.findings.map(String) : undefined,
+    comparisonNote: typeof raw.comparisonNote === 'string' ? raw.comparisonNote : undefined,
     example: isObj(raw.example) ? (raw.example as unknown as LiveRun['example']) : undefined,
   };
 }
@@ -77,3 +80,7 @@ export function parseLiveRun(raw: unknown): LiveRun | null {
 // The results file is optional: a missing file must not break the build.
 const files = import.meta.glob('../sim/aiLabLive.json', { eager: true, import: 'default' }) as Record<string, unknown>;
 export const liveRun: LiveRun | null = parseLiveRun(Object.values(files)[0]);
+
+// The earlier run with the first version of the second-opinion prompt, kept to compare against (optional).
+const earlier = import.meta.glob('../sim/aiLabLive.v1.json', { eager: true, import: 'default' }) as Record<string, unknown>;
+export const liveRunV1: LiveRun | null = parseLiveRun(Object.values(earlier)[0]);

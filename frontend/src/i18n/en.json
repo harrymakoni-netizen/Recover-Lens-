@@ -891,5 +891,15 @@
   "lab.live_example_system": "System prompt ({id} {version})",
   "lab.live_example_user": "Check-in sent to the model",
   "lab.live_example_response": "Structured response",
-  "lab.live_findings": "What this run shows"
+  "lab.live_findings": "What this run shows",
+  "lab.cmp_title": "Second-opinion prompt: version 1 and version 2",
+  "lab.cmp_intro": "The same 38 written check-ins, run on the live app with each version. Version 2 asks the model to quote the patient's own words for every red flag, and code checks that the quote is really in the check-in.",
+  "lab.cmp_measure": "Measure",
+  "lab.cmp_v1": "Prompt {v}",
+  "lab.cmp_v2": "Prompt {v}",
+  "lab.cmp_fa": "Second model raised a false alarm",
+  "lab.cmp_stopped_wrong": "The app stopped a session that needed no stop",
+  "lab.cmp_found": "Second model found an expected flag",
+  "lab.cmp_added": "Second model added a flag the first missed",
+  "lab.cmp_stopped_right": "The app stopped where a red flag was expected"
 }
