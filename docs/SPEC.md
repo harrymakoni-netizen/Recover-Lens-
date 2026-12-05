@@ -872,3 +872,11 @@ Branch `caimex-enovate`. The coach runs on CAIMEx (Econet AI's model gateway). P
 - `clips.json` starts empty: until native-speaker clips exist, a device without a chiShona voice shows the cue text only. The recording sheets, the optional MMS (CC-BY-NC, synthetic) script and the steps are in `docs/voice/README.md`.
 - Tests: `voice/__tests__/voiceEngine.test.ts` (clip playback and interruption, native voice, no English voice for chiShona, muting, English unchanged).
 
+### 17.16 Second-opinion prompt v2 (`app/coach.py`, `PROMPTS["redflag_second_opinion"]`)
+
+- v1 asked for a list of flags and said "if you are unsure, include it". On the live app it raised `severe_pain` on benign chiShona text ("Ndiri kunzwa zvakanaka", "Ndaneta zvikuru nhasi") in 3 of 24 check-ins that needed no stop.
+- v2 returns `{"findings": [{"flag", "quote"}]}`: the model must copy the exact words behind each flag. Plain code (`coach.second_opinion_flags`, `quote_in_text`) keeps a flag only if its quote is in the check-in (case and punctuation ignored, 75 % of words for multi-word quotes). The second opinion still only adds flags; it never clears one.
+- `COACH_REDFLAG_PROMPT=v1` switches back. The version is logged with every call and shown in the audit log, which also shows each flag with its quote.
+- Run of 5 December 2026 on the same 38 written check-ins (`aiLabLive.v1.json` against `aiLabLive.json`, shown on `/ai-lab`): second-model false alarms 3 → 0, sessions wrongly stopped 4 → 1, expected flags found by the second model 14 of 14 in both, the app stopped on 14 of 14 in both. Cost per check-in rose from $0.0074 to $0.0091. One run each, a spot check.
+- Still true in both runs: the second opinion changed no stop-or-continue decision, because the plain-code rules or the first model had already found each flag. The first model's reading varies between runs (it missed "chest pain" in two check-ins in the v2 run and found both in the v1 run), which is why the rules and the second opinion stay.
+
