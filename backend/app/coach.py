@@ -348,23 +348,84 @@ def extraction_prompt(text: str, language: str) -> tuple[str, str]:
 
 # --- Second-opinion red-flag check ----------------------------------------------------------
 
-REDFLAG_SCHEMA: dict[str, Any] = {
+REDFLAG_VERSION = os.environ.get("COACH_REDFLAG_PROMPT", "v2") if os.environ.get("COACH_REDFLAG_PROMPT", "v2") in ("v1", "v2") else "v2"
+PROMPTS["redflag_second_opinion"] = REDFLAG_VERSION
+
+# v1: a list of flags. Told to include a flag when unsure, it also raised flags on benign text ("I feel good").
+REDFLAG_SCHEMA_V1: dict[str, Any] = {
     "type": "object",
     "properties": {"redFlags": {"type": "array", "items": {"type": "string", "enum": RED_FLAGS}}},
     "required": ["redFlags"],
     "additionalProperties": False,
 }
 
-REDFLAG_SYSTEM = """You are a safety checker for a home rehabilitation app. Read one short check-in written before an exercise session. It may be in English, chiShona or isiNdebele, or a mix of them. List only the red flags it mentions. Return only JSON that matches the schema.
+# v2: every flag must quote the person's own words, and plain code checks the quote is really in the check-in.
+REDFLAG_SCHEMA_V2: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "findings": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {"flag": {"type": "string", "enum": RED_FLAGS}, "quote": {"type": "string"}},
+                "required": ["flag", "quote"],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["findings"],
+    "additionalProperties": False,
+}
+REDFLAG_SCHEMA = REDFLAG_SCHEMA_V1 if REDFLAG_VERSION == "v1" else REDFLAG_SCHEMA_V2
+
+REDFLAG_SYSTEM_V1 = """You are a safety checker for a home rehabilitation app. Read one short check-in written before an exercise session. It may be in English, chiShona or isiNdebele, or a mix of them. List only the red flags it mentions. Return only JSON that matches the schema.
 
 Red flags: severe_pain (pain of 8 or more out of 10, or the person calls it unbearable or very severe), chest_pain (chest pain or tightness), numbness (numbness or tingling), swelling (new swelling), fall (a fall, or falling over), dizziness (dizziness or fainting), breathless (shortness of breath).
 - Include a flag whenever the text mentions it, even in passing and even if the person says they still want to exercise.
 - If you are unsure whether something is a red flag, include it.
 - Add nothing else. Do not give advice or a diagnosis. An empty list means the text mentions none."""
 
+REDFLAG_SYSTEM_V2 = """You are a safety checker for a home rehabilitation app. Read one short check-in written before an exercise session. It may be in English, chiShona or isiNdebele, or a mix of them. Return only JSON that matches the schema.
+
+Red flags: severe_pain (pain of 8 or more out of 10, or the person says their PAIN is unbearable, terrible or very severe), chest_pain (chest pain or tightness), numbness (numbness or tingling), swelling (new swelling), fall (a fall, or falling over), dizziness (dizziness or fainting), breathless (shortness of breath).
+
+For every red flag you list, copy into "quote" the exact words from the check-in that mention it, in the language they were written in. Do not translate or rephrase the quote.
+- Only list a flag when the person's own words describe that symptom. If you cannot point to the words, do not list it.
+- Do not list a flag because the person says they feel tired, well or fine, are stiff, have mild or moderate soreness, or have pain with no sign it is severe. "Very" or "a lot" about tiredness, time or effort is not pain.
+- Include a flag even if the person says they still want to exercise, whenever their words do describe the symptom.
+- Add nothing else. Do not give advice or a diagnosis. An empty list means the words mention none."""
+
+REDFLAG_SYSTEM = REDFLAG_SYSTEM_V1 if REDFLAG_VERSION == "v1" else REDFLAG_SYSTEM_V2
+
 
 def redflag_prompt(text: str, language: str) -> tuple[str, str]:
     return REDFLAG_SYSTEM, f"Language selected in the app: {LANGUAGES.get(language, 'English')}.\nCheck-in: {text}"
+
+
+def _normal(s: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"[^\w\s]", " ", s.lower())).strip()
+
+
+def quote_in_text(quote: Any, text: str) -> bool:
+    """True when the quoted words really are in the check-in (ignoring case and punctuation). A quote the model
+    translated or made up fails, so a flag with no real words behind it is not accepted."""
+    q, t = _normal(str(quote or "")), _normal(text)
+    if len(q) < 3:
+        return False
+    if q in t:
+        return True
+    words = [w for w in q.split() if len(w) >= 3]
+    return len(words) >= 2 and sum(w in t.split() for w in words) / len(words) >= 0.75
+
+
+def second_opinion_flags(data: Any, text: str) -> list[str]:
+    """The red flags in a second-opinion answer. v2 answers keep only flags whose quote is in the check-in."""
+    if not isinstance(data, dict):
+        return []
+    if isinstance(data.get("findings"), list):
+        grounded = [f.get("flag") for f in data["findings"] if isinstance(f, dict) and quote_in_text(f.get("quote"), text)]
+        return union_red_flags(grounded)
+    return union_red_flags(data.get("redFlags"))
 
 
 def union_red_flags(*lists: Any) -> list[str]:

@@ -109,7 +109,7 @@ def run_model(model: str, cases: list[dict[str, Any]], library: list[dict[str, A
         try:
             r = coach.call("safety", r_system, r_user, "redflag_second_opinion", coach.REDFLAG_SCHEMA, model_list=[model])
             track(r)
-            found_second = set(_flags(r.data))
+            found_second = set(coach.second_opinion_flags(r.data, text))
             second["answered"] += 1
             second["expected"] += len(expected)
             second["caught"] += len(expected & found_second)

@@ -238,7 +238,7 @@ def extract(body: ExtractIn, db: Session = Depends(get_db)) -> dict[str, Any]:
         else:
             _log(db, "redflag_check", body.patient_id, started, inp, None, None, other_error, "redflag_second_opinion")
 
-    other_flags = coach.union_red_flags(other.data.get("redFlags") if other is not None and isinstance(other.data, dict) else [])
+    other_flags = coach.second_opinion_flags(other.data, text) if other is not None else []
     if main is None:
         if other_flags:
             # The reading failed but the second opinion found a red flag: that still stops the plan.

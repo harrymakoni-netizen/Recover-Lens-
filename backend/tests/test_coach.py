@@ -105,7 +105,7 @@ def test_second_opinion_adds_a_red_flag_the_first_model_missed_and_uses_another_
     second = next(c for c in calls if c["prompt_id"] == "redflag_second_opinion")
     assert second["task"] == "safety"
     assert second["exclude"] == {coach.models("fast")[0]}  # a different model from the one that read the check-in
-    assert "red flags" in second["system"] and "Add nothing else" in second["system"]
+    assert "red flags" in second["system"].lower() and "Add nothing else" in second["system"]
 
 
 def test_the_second_opinion_can_never_clear_a_flag(client, monkeypatch):
@@ -494,3 +494,48 @@ def test_models_endpoint_says_unknown_when_the_list_cannot_be_read(client, monke
     monkeypatch.setattr(coach.urllib.request, "urlopen", boom)
     body = client.get("/api/coach/models").json()
     assert body["listed"] is None and all(row["listed"] is None for rows in body["tasks"].values() for row in rows)
+
+
+# --- Second-opinion prompt v2: every flag quotes the person's words, and code checks the quote -----------------
+
+def test_quote_in_text_accepts_the_persons_words_and_rejects_made_up_or_translated_quotes():
+    text = "Ndine chest pain when ndichimhanya, I feel dizzy too"
+    assert coach.quote_in_text("chest pain", text)
+    assert coach.quote_in_text("Chest PAIN when ndichimhanya", text)  # case and spacing do not matter
+    assert coach.quote_in_text("ndine chest pain", text)
+    assert not coach.quote_in_text("I have a pain in my chest", text)  # a paraphrase or translation is not the words
+    assert not coach.quote_in_text("", text) and not coach.quote_in_text(None, text) and not coach.quote_in_text("ok", text)
+
+
+def test_second_opinion_flags_keep_only_flags_whose_quote_is_in_the_check_in():
+    text = "Ndaneta zvikuru nhasi, ndine mineti mishanu"  # "I'm very tired today, I have five minutes"
+    answer = {"findings": [{"flag": "severe_pain", "quote": "zvikuru nhasi"}, {"flag": "dizziness", "quote": "ndakazeya"}]}
+    assert coach.second_opinion_flags(answer, text) == ["severe_pain"]  # quoted words are there; the invented quote is dropped
+    assert coach.second_opinion_flags({"findings": [{"flag": "fall", "quote": "I fell over"}]}, text) == []
+    real = "Ndawira pasi mangwanani uye gumbo razvimba"
+    both = {"findings": [{"flag": "fall", "quote": "Ndawira pasi"}, {"flag": "swelling", "quote": "gumbo razvimba"}]}
+    assert coach.second_opinion_flags(both, real) == ["swelling", "fall"]  # fixed order, both grounded
+
+
+def test_second_opinion_flags_still_read_the_v1_answer_shape_and_ignore_junk():
+    assert coach.second_opinion_flags({"redFlags": ["fall", "chest_pain", "nonsense"]}, "any text") == ["chest_pain", "fall"]
+    assert coach.second_opinion_flags(None, "x") == [] and coach.second_opinion_flags({"findings": "no"}, "x") == [] and coach.second_opinion_flags([], "x") == []
+
+
+def test_v2_prompt_asks_for_quotes_and_is_the_default_with_its_own_version(monkeypatch):
+    system, user = coach.redflag_prompt("I feel good", "en")
+    assert "quote" in system and "exact words" in system and "Do not translate" in system
+    assert coach.REDFLAG_VERSION == "v2" and coach.PROMPTS["redflag_second_opinion"] == "v2"
+    assert coach.REDFLAG_SCHEMA["properties"]["findings"]["items"]["required"] == ["flag", "quote"]
+    assert "Check-in: I feel good" in user
+
+
+def test_extract_adds_only_grounded_second_opinion_flags(client, monkeypatch):
+    answers = {
+        "checkin_extraction": {**EXTRACTION, "redFlags": []},
+        "redflag_second_opinion": {"findings": [{"flag": "chest_pain", "quote": "chest pain"}, {"flag": "severe_pain", "quote": "unbearable"}]},
+    }
+    monkeypatch.setattr(coach, "call", fake_call(answers))
+    body = client.post("/api/coach/extract", json={"text": "I get chest pain when I walk", "language": "en"}).json()
+    assert body["extraction"]["redFlags"] == ["chest_pain"]  # severe_pain had no matching words, so it is not added
+    assert body["second_opinion"]["flags"] == ["chest_pain"] and body["second_opinion"]["added"] == ["chest_pain"]

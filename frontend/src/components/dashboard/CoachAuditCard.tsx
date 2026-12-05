@@ -25,7 +25,11 @@ function summary(e: CoachEvent): { sent: string; got: string } {
     return { sent: list(inp.library_ids), got: [items, String(out.why ?? '')].filter(Boolean).join(' — ') };
   }
   if (e.kind === 'redflag_check') {
-    return { sent: String(inp.text ?? ''), got: list(out.redFlags ?? out.red_flags) || '—' };
+    // v2 answers carry the words behind each flag; v1 answers are a plain list.
+    const found = Array.isArray(out.findings)
+      ? (out.findings as Array<Record<string, unknown>>).map((f) => `${String(f.flag)} (“${String(f.quote ?? '')}”)`).join(', ')
+      : list(out.redFlags ?? out.red_flags);
+    return { sent: String(inp.text ?? ''), got: found || '—' };
   }
   return { sent: [inp.nudge, inp.barrier].filter(Boolean).join(' · '), got: String(out.message ?? '') };
 }
