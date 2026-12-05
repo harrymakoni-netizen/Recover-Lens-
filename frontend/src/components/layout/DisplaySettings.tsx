@@ -28,7 +28,7 @@ export function DisplaySettingsButton({ className }: { className?: string }) {
         onClick={() => setOpen(true)}
         title={t('a11y.display')}
         className={cn(
-          'bg-brand-gradient fixed right-4 z-40 inline-flex h-14 min-w-14 items-center justify-center gap-2 rounded-full px-4 text-white shadow-[var(--shadow-lift)] ring-2 ring-white transition-transform hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100',
+          'bg-brand-gradient fixed right-4 z-40 inline-flex h-[56px] min-w-[56px] items-center justify-center gap-2 rounded-full px-4 text-white shadow-[var(--shadow-lift)] ring-2 ring-white transition-transform hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100',
           'bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-6 md:right-6 print:hidden',
           className,
         )}

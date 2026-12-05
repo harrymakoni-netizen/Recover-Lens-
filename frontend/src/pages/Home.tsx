@@ -81,7 +81,7 @@ function ExerciseCard({ ex, onStart, caregiver }: { ex: AnyExercise; onStart: ()
   const { t } = useApp();
   return (
     <div className="lift flex flex-col rounded-2xl border border-line/80 bg-white p-5 shadow-[var(--shadow-card)]">
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-2">
         <span
           className={cn(
             'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl',

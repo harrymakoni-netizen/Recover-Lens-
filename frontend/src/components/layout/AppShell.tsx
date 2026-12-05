@@ -132,7 +132,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Header: logo on phones, connection, viewing as and language on every screen */}
-        <header className="z-30 flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line bg-white/90 px-4 py-2 backdrop-blur md:px-8 lg:sticky lg:top-0 print:hidden">
+        <header className="z-30 flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line bg-white/90 px-4 py-2 backdrop-blur md:px-8 print:hidden">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 md:ml-auto">
             <span className="md:hidden">
               <Logo size={26} compact />
@@ -165,11 +165,13 @@ export function AppShell({ children }: { children?: ReactNode }) {
         aria-label={t('nav.main')}
         className="pb-safe fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 print:hidden border-t border-line bg-white/95 shadow-[0_-8px_24px_-16px_rgb(11_31_58/0.25)] backdrop-blur md:hidden"
       >
-        {NAV.map(({ to, icon: Icon, short, end }) => (
+        {NAV.map(({ to, icon: Icon, label, short, end }) => (
           <NavLink
             key={to}
             to={to}
             end={end}
+            aria-label={t(label)}
+            title={t(label)}
             className={({ isActive }) =>
               cn(
                 'flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs',
@@ -182,7 +184,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
                 <span className={cn('flex h-7 w-12 items-center justify-center rounded-full transition-colors', isActive && 'bg-teal-soft')}>
                   <Icon size={21} aria-hidden />
                 </span>
-                <span className="-mx-1 max-w-[calc(100%+0.5rem)] truncate px-0">{t(short)}</span>
+                <span className="max-w-full truncate px-0.5">{t(short)}</span>
               </>
             )}
           </NavLink>
